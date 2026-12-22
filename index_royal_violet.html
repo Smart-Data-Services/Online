@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Development Portal — Royal Violet &amp; Magenta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        :root {
+            --bg-radial: radial-gradient(circle at top, #241042 0%, #130724 65%, #090312 100%);
+            --surface: #10071e;
+            --surface-alt: #080310;
+            --accent-primary: #a855f7;
+            --accent-secondary: #f472b6;
+            --accent-soft: #d8b4fe;
+            --border-subtle: #3d2463;
+            --text-muted: #b49fd1;
+            --glow: rgba(168, 85, 247, 0.44);
+            --btn-grad: linear-gradient(90deg, #7e22ce, #a855f7, #ec4899);
+            --info-grad: linear-gradient(135deg, #a855f7 0%, #581c87 52%, #080310 95%);
+            --info-alt-grad: linear-gradient(-135deg, #ec4899 0%, #6b21a8 52%, #080310 95%);
+            --banner-grad: linear-gradient(90deg, #581c87, #9333ea, #581c87);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; background: var(--bg-radial); color: #fff;
+            padding: 16px; padding-top: 66px; padding-bottom: 62px;
+        }
+        .container {
+            position: relative; width: 780px; max-width: 100%; height: 500px;
+            background: var(--surface); border: 2px solid var(--accent-primary);
+            box-shadow: 0 0 28px var(--glow), inset 0 0 18px rgba(255,255,255,0.06);
+            border-radius: 12px; overflow: hidden; display: flex;
+        }
+        .form-box {
+            position: absolute; width: 50%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 0 36px; transition: transform 0.6s ease-in-out, opacity 0.6s ease-in-out; z-index: 1;
+        }
+        .form-box h2 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #fff 0%, var(--accent-soft) 55%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 14px; font-weight: 800;
+        }
+        .login { left: 0; }
+        .register { right: 0; transform: translateX(100%); opacity: 0; }
+        .container.active .login { transform: translateX(-100%); opacity: 0; }
+        .container.active .register { transform: translateX(0); opacity: 1; z-index: 2; }
+
+        .input-group { position: relative; width: 100%; height: 38px; border-bottom: 1.5px solid var(--border-subtle); margin: 16px 0; }
+        .input-group:focus-within { border-bottom-color: var(--accent-primary); }
+        .input-group input, .input-group select { width: 100%; height: 100%; background: transparent; border: none; outline: none; font-size: 0.9rem; color: #fff; padding: 0 30px 0 2px; }
+        .input-group input::placeholder { color: var(--text-muted); font-size: 0.85rem; }
+        .input-group select option { background: var(--surface); color: #fff; }
+        .input-group i { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; }
+
+        .btn {
+            width: 100%; height: 42px; background: var(--btn-grad); border: none; border-radius: 40px;
+            cursor: pointer; font-size: 0.92rem; color: var(--surface-alt); font-weight: 800;
+            box-shadow: 0 4px 18px var(--glow); transition: 0.3s; margin-top: 10px;
+        }
+        .btn:hover { opacity: 0.94; transform: translateY(-1px); }
+        .btn:disabled { background: #555; color: #cbd5e1; cursor: not-allowed; box-shadow: none; }
+        .switch-link { font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 12px; }
+        .switch-link a { color: var(--accent-primary); text-decoration: none; font-weight: 600; }
+
+        .info-box {
+            position: absolute; top: 0; right: 0; width: 50%; height: 100%;
+            background: var(--info-grad); transition: transform 0.6s ease-in-out, clip-path 0.6s ease-in-out;
+            z-index: 10; display: flex; align-items: center; justify-content: center; padding: 32px;
+            clip-path: polygon(35% 0, 100% 0, 100% 100%, 0% 100%);
+        }
+        .container.active .info-box {
+            transform: translateX(-100%);
+            clip-path: polygon(0 0, 65% 0, 100% 100%, 0% 100%);
+            background: var(--info-alt-grad);
+        }
+        .info-content { text-align: center; max-width: 260px; }
+        .info-content h2 { font-size: 1.9rem; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; }
+        .info-content p { font-size: 0.82rem; line-height: 1.5; opacity: 0.95; }
+
+        .menu-panel {
+            display: none; width: 490px; max-width: 100%;
+            background: var(--surface); border: 2px solid var(--accent-primary);
+            box-shadow: 0 0 28px var(--glow); border-radius: 14px; padding: 22px; text-align: center;
+        }
+        .login-verified-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            text-align: left; background: rgba(255,255,255,0.06);
+            border: 1px solid var(--accent-primary); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+        }
+        @keyframes spinOrbit { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .spinner-ring-wrap { position: relative; width: 58px; height: 58px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .spinning-outer-ring {
+            position: absolute; inset: 0; border-radius: 50%;
+            border: 3px dashed var(--accent-primary); border-top-color: var(--accent-soft);
+            animation: spinOrbit 4.5s linear infinite;
+        }
+        .portal-btn {
+            width: 100%; padding: 11px 14px; margin: 6px 0; border: none; border-radius: 9px;
+            font-weight: 700; cursor: pointer; font-size: 13px; color: #fff; text-decoration: none;
+            display: flex; align-items: center; justify-content: space-between; transition: 0.2s;
+        }
+        .portal-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: var(--banner-grad); padding: 10px 0; position: fixed; top: 0; left: 0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 16s linear infinite; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; }
+        .scrolling-footer { width: 100%; overflow: hidden; background: var(--surface); border-top: 1.5px solid var(--accent-primary); color: var(--accent-primary); padding: 9px 0; position: fixed; bottom: 0; left: 0; z-index: 50; white-space: nowrap; }
+        .scrolling-footer .scrolling-text { animation-duration: 20s; font-size: 0.74rem; }
+
+        @media (max-width: 680px) {
+            .container { height: 470px; }
+            .form-box { padding: 0 18px; }
+            .info-box { padding: 16px; clip-path: polygon(25% 0, 100% 0, 100% 100%, 0% 100%); }
+            .container.active .info-box { clip-path: polygon(0 0, 75% 0, 100% 100%, 0% 100%); }
+            .info-content h2 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scrolling-container">
+        <div class="scrolling-text">Designed By Mr. Mumba • Web Development Portal • ♥ • Created By Mr. Katongo</div>
+    </div>
+
+    <div class="container" id="authContainer">
+        <div class="info-box">
+            <div class="info-content">
+                <h2>DEV PORTAL</h2>
+                <p>Sign up or log in with Database to unlock Online Videos and Quizzes, web apps and other services.</p>
+            </div>
+        </div>
+
+        <div class="form-box login">
+            <h2>Login</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="loginUser" placeholder="Username / Full Name" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="loginPass" placeholder="Password" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <button type="submit" class="btn" id="loginBtn">Login to Portal</button>
+                <div class="switch-link">
+                    <p>New visitor? <a href="#" id="to-register">Sign Up Here</a></p>
+                    <p style="margin-top:6px;"><a href="index_4.html">&larr; Back to Services Hub</a></p>
+                </div>
+            </form>
+        </div>
+
+        <div class="form-box register">
+            <h2>Sign Up</h2>
+            <form id="registerForm">
+                <div class="input-group">
+                    <input type="text" id="regUser" placeholder="Full Name / Username" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="regPass" placeholder="Create Password" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <button type="submit" class="btn" id="regBtn">Create Account</button>
+                <div class="switch-link">
+                    <p>Already registered? <a href="#" id="to-login">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="menu-panel" id="menuSection">
+        <div class="login-verified-header">
+            <div>
+                <small style="color:var(--accent-soft); font-weight:800; font-size:0.68rem;">AUTHENTICATED &bull; GOOGLE SHEETS</small>
+                <h2 id="mainHeading" style="color:var(--accent-primary); font-size:1.25rem;">User</h2>
+                <p style="color:var(--text-muted); font-size:0.74rem;">Access unlocked for katongo-coder &amp; Services</p>
+            </div>
+            <div class="spinner-ring-wrap">
+                <div class="spinning-outer-ring"></div>
+                <i class="fa-solid fa-code" style="color:var(--accent-soft);"></i>
+            </div>
+        </div>
+
+        <a href="https://github.com/katongo-coder" target="_blank" rel="noopener noreferrer" class="portal-btn" style="background:#7e22ce;">
+            <span><i class="fa-brands fa-github"></i>&nbsp; Open GitHub (katongo-coder)</span><span>&nearr;</span>
+        </a>
+        <a href="https://katongo-coder.github.io/Smart/" target="_blank" rel="noopener noreferrer" class="portal-btn" style="background:#059669;">
+            <span><i class="fa-solid fa-store"></i>&nbsp; SMART-KATZ Barber &amp; Tech</span><span>&nearr;</span>
+        </a>
+        <a href="index_4.html#quizzes" class="portal-btn" style="background:#4f46e5;">
+            <span><i class="fa-solid fa-graduation-cap"></i>&nbsp; Interactive Quiz Hub</span><span>&rarr;</span>
+        </a>
+        <a href="index_4.html#public-board" class="portal-btn" style="background:#db2777;">
+            <span><i class="fa-solid fa-comments"></i>&nbsp; Public Messages &amp; Requests</span><span>&rarr;</span>
+        </a>
+        <a href="index_4.html" class="portal-btn" style="background:#334155;">
+            <span><i class="fa-solid fa-house"></i>&nbsp; Back to Main Services Portal</span><span>&larr;</span>
+        </a>
+
+        <button class="portal-btn" style="background:#dc2626; justify-content:center; margin-top:12px;" onclick="logout()">
+            <i class="fa-solid fa-lock"></i>&nbsp; Secure Exit &amp; Lock
+        </button>
+    </div>
+
+    <div class="scrolling-footer">
+        <div class="scrolling-text">Designed By Mr.  Mumba • ❤  ❤ ❤  Created By Mr. Katongo •</div>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbycXey6qAn7rXEFfPnlzxAsju4WjW-XbE8SojVXPQI8Li3F2oz0jnJwrmSqdxoCpcAl/exec";
+        const authContainer = document.getElementById('authContainer');
+        const menuSection = document.getElementById('menuSection');
+
+        document.getElementById('to-register').addEventListener('click', (e) => { e.preventDefault(); authContainer.classList.add('active'); });
+        document.getElementById('to-login').addEventListener('click', (e) => { e.preventDefault(); authContainer.classList.remove('active'); });
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('regUser').value.trim();
+            const password = document.getElementById('regPass').value;
+            const btn = document.getElementById('regBtn');
+            btn.disabled = true; btn.innerText = "Registering...";
+
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "register", username, password, role: "client" })
+                });
+                const res = await resp.json();
+                if (res.status === "success") {
+                    alert("Registration complete! Please log in.");
+                    this.reset();
+                    authContainer.classList.remove('active');
+                } else {
+                    alert(res.message || "Registration failed.");
+                }
+            } catch (err) {
+                alert("Network error. Confirm Google Apps Script deployment permissions.");
+            } finally {
+                btn.disabled = false; btn.innerText = "Create Account";
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUser').value.trim();
+            const password = document.getElementById('loginPass').value;
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true; btn.innerText = "Verifying...";
+
+            try {
+                const resp = await fetch(SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "login", username, password })
+                });
+                const res = await resp.json();
+                if (res.status === "success") {
+                    sessionStorage.setItem('sys_royal_violet_authenticated', 'true');
+                    sessionStorage.setItem('current_worker_name', res.name || username);
+                    sessionStorage.setItem('current_worker_key', res.storageKey || username);
+                    showMenu();
+                } else {
+                    alert(res.message || "Wrong username or password.");
+                }
+            } catch (err) {
+                alert("Verification failed. Check network connectivity.");
+            } finally {
+                btn.disabled = false; btn.innerText = "Login to Portal";
+            }
+        });
+
+        function showMenu() {
+            authContainer.style.display = 'none';
+            menuSection.style.display = 'block';
+            document.getElementById('mainHeading').innerText = sessionStorage.getItem('current_worker_name') || 'Member';
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.reload();
+        }
+
+        if (sessionStorage.getItem('sys_royal_violet_authenticated') === 'true') showMenu();
+    </script>
+</body>
+</html>

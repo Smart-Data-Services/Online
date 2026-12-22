@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Entrepreneurial Teachers &amp; Business Services - Mr. Mumba and Mr.  Katongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: #0f172a; color: white; padding: 10px 0; position: fixed; top: 0; left: 0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 20s linear infinite; font-weight: 800; text-transform: uppercase; font-size: 12px; letter-spacing: 0.08em; }
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 3rem; margin-bottom: 1.5rem; }
+        .rotating-text { display: inline-block; animation: rotateTitle 15s linear infinite; transform-origin: center; }
+        details > summary::-webkit-details-marker { display: none; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="p-4 pt-20 min-h-screen flex flex-col items-center">
+    <!-- Scrolling Header -->
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Designed by Mr Mumba• For Entrepreneurial Teachers, Business Owners &amp; E-Schools • TRACKING PERFORMANCE &amp; ABSENTEEISM  ONLINE &amp; OTHER ONLINE SERVICES • Created  by Mr Katongo ❤ ⊙ ❤ Chienge District</div>
+    </div>
+
+    <!-- Quick Jump Bar -->
+    <nav class="sticky top-11 z-40 max-w-4xl w-full bg-white/95 backdrop-blur border border-slate-200 rounded-2xl shadow-sm px-3 py-2 mb-3 flex flex-wrap justify-center items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 no-print">
+        <a href="index_admin.html" class="px-3 py-1.5 rounded-xl bg-rose-700 text-white hover:bg-rose-600 transition">Admin</a>
+        <a href="#private-hub" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 transition">Private Hub</a>
+        <a href="#videos" class="px-3 py-1.5 rounded-xl hover:bg-sky-50 hover:text-sky-800 transition">Videos Hub</a>
+        <a href="#db-systems-ad" class="px-3 py-1.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-800 transition">DB Systems</a>
+        <a href="#quizzes" class="px-3 py-1.5 rounded-xl hover:bg-indigo-50 hover:text-indigo-800 transition">Quiz Hub</a>
+        <a href="#public-board" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition">Public Board</a>
+        <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+        <a href="index_royal_violet.html" id="navAuthBadge" class="px-3 py-1.5 rounded-xl bg-purple-700 text-white hover:bg-purple-600 transition">Dev Portal Login</a>
+    </nav>
+
+    <!-- Live Google Sheets Connection & Sync Strip -->
+    <div class="max-w-4xl w-full bg-slate-900 text-white rounded-2xl px-4 py-2.5 mb-5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold shadow no-print">
+        <div class="flex items-center gap-2">
+            <span id="connDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span id="connStatusText">Connecting to Database...</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
+                <input type="checkbox" id="autoSyncToggle" onchange="toggleAutoSync()" class="accent-emerald-400">
+                <span>Auto-Sync (60s)</span>
+            </label>
+            <button type="button" onclick="syncAllPortalData()" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black uppercase tracking-wider transition">Sync All</button>
+            <button type="button" onclick="window.print()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-black uppercase tracking-wider transition">Print</button>
+        </div>
+    </div>
+
+    <main class="max-w-4xl w-full space-y-6">
+        <!-- New Quiz Arrival Alert Banner -->
+        <section id="quizAlertBanner" class="bg-indigo-950 text-white p-5 rounded-[28px] shadow-lg border border-indigo-700 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-amber-400 text-slate-950 shrink-0 mt-0.5">
+                        Alert (<span id="unreadAlertCount">0</span>)
+                    </span>
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-widest text-indigo-300">New Quiz Arrival Notifications</p>
+                        <p id="latestQuizAlertText" class="text-xs sm:text-sm font-bold text-white mt-0.5">No new quiz arrival alerts yet. Check back after admin posts a quiz.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button type="button" onclick="toggleAlertsList()" id="toggleAlertsBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-black uppercase tracking-wider transition">Alerts Feed</button>
+                    <button type="button" onclick="markAllAlertsRead()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black uppercase tracking-wider transition">Mark Read</button>
+                </div>
+            </div>
+            <div id="quizAlertsList" class="hidden mt-4 space-y-2 border-t border-indigo-800 pt-3"></div>
+        </section>
+
+        <!-- Hero Card -->
+        <section class="bg-white p-8 sm:p-10 rounded-[36px] shadow-xl border border-slate-200 text-center">
+            <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] mb-2">Smart-Data &amp; Code Services ♥ ♥  Chienge District</p>
+            <h1 class="text-3xl sm:text-4xl font-black text-slate-900 mb-3 leading-tight">Grow Your School, Tutoring or Local Business Online</h1>
+            <p class="text-slate-600 font-medium leading-relaxed max-w-xl mx-auto mb-6">
+                For entrepreneurial teachers, business owners and supporters of online tutorial services: explore video lessons, interactive ICT &amp; subject quizzes, private tutoring portals and local tech services done by Mr Mumba and Mr. Katongo.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 no-print">
+                <a href="https://katongo-coder.github.io/Smart/" target="_blank" rel="noopener noreferrer" class="bg-emerald-700 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-emerald-600 transition shadow-md">Open SMART-KATZ Portal</a>
+                <a href="#videos" class="bg-sky-600 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-sky-500 transition shadow-md">Browse Videos Hub</a>
+                <a href="#quizzes" class="bg-indigo-600 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-indigo-500 transition shadow-md">Browse Quiz Hub</a>
+                <a href="#private-hub" class="bg-amber-500 text-slate-950 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-amber-400 transition shadow-md">Private Quizzes &amp; Videos</a>
+                <button onclick="copyPageLink()" id="copyBtn" class="bg-slate-100 text-slate-800 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 transition border border-slate-200">Copy Page Link</button>
+            </div>
+        </section>
+
+        <!-- Primary TikTok Referral Card -->
+        <section id="ads" class="bg-slate-900 text-white p-8 sm:p-10 rounded-[36px] shadow-xl text-center scroll-mt-24">
+            <p class="text-[10px] font-black text-amber-400 uppercase tracking-[0.2em] mb-2">Online Advertising Partner</p>
+            <h2 class="text-2xl font-black mb-3">Launch Ads on TikTok for Business</h2>
+            <p class="text-sm text-slate-300 mb-6 max-w-lg mx-auto">
+                Promoting Public and private eSchool, tuition centre, barber shop or retail store? Sign up through the partner link below to set up your TikTok Ads account and reach new customers.
+
+             <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request One</a>
+            </p>
+            <a href="https://getstartedtiktok.partnerlinks.io/egmrswqbskhx"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-block bg-amber-500 text-slate-950 px-8 py-4 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-amber-400 transition-all shadow-lg">
+                Get Started with TikTok Ads
+            </a>
+        </section>
+
+        <!-- Database-Backed Websites & Smart Data Ad Card -->
+        <section id="db-systems-ad" class="bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 text-white p-8 sm:p-10 rounded-[36px] shadow-xl border border-emerald-500/40 scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div class="space-y-3 max-w-2xl">
+                    <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-400 text-slate-950">
+                        Database-Backed Systems • E-Schools &amp; Business
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black leading-tight">
+                        Live Database Websites with User Accounts, eSchool &amp; Instant Sync
+                         <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+                    </h2>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Just like the <strong class="text-emerald-300">SMART-KATZ Barber Shop</strong> system, we build cloud-backed web portals where staff, pupils or customers can register, log in and send or receive live records so every viewer sees updated smart data as soon as new entries are saved. Get an eSchool(App or system) that tracks Performance and absenteeism online.
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold text-emerald-200">
+                        <span class="px-3 py-1 rounded-xl bg-white/10 border border-white/10">Register &amp;  Login App/system</span>
+                        <span class="px-3 py-1 rounded-xl bg-white/10 border border-white/10">Live Data viewed during entry/ Database Sync</span>
+                        <span class="px-3 py-1 rounded-xl bg-white/10 border border-white/10">E-School Portals for Online Performance(marks) &amp; Absenteeism</span>
+                        <span class="px-3 py-1 rounded-xl bg-white/10 border border-white/10">POS, Stock &amp; Payroll systems/Apps</span>
+
+                         <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-3 shrink-0 no-print">
+                    <button type="button" onclick="requestDatabaseSystem()" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition shadow-lg text-center">
+                        Request a System
+                    </button>
+                    <a href="https://katongo-coder.github.io/Smart/" target="_blank" rel="noopener noreferrer" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition text-center">
+                        View SMART-KATZ Demo &nearr;
+
+                    </a>
+
+                    <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Grid -->
+        <section id="services" class="space-y-4 scroll-mt-24">
+            <h2 class="text-xl font-black text-slate-900 px-2">Services &amp; Ventures</h2>
+            <div class="grid sm:grid-cols-2 gap-5">
+                <div class="bg-white p-7 rounded-[28px] shadow-md border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block text-[10px] font-black uppercase tracking-widest text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full mb-3">Education Tech</span>
+                        <h3 class="text-lg font-black text-slate-900 mb-2">Digital Quizzes &amp; E-School Portals</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                            Interactive, syllabus-aligned Quizzes and Videos with automatic Database result logging, printable PDF reports, attendance registers and mark-entry portals online.
+                          <br><a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+                        </p>
+                    </div>
+                    <a href="#quizzes" class="text-xs font-black uppercase tracking-widest text-indigo-600 hover:text-indigo-800">Browse Quizzes &rarr;</a>
+                </div>
+
+                <div class="bg-white p-7 rounded-[28px] shadow-md border border-sky-200 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block text-[10px] font-black uppercase tracking-widest text-sky-700 bg-sky-50 px-3 py-1 rounded-full mb-3">Video Tutorials</span>
+                        <h3 class="text-lg font-black text-slate-900 mb-2">Recorded Lessons &amp; Walkthroughs</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                            Step-by-step ICT, spreadsheet, networking and exam revision videos organized by grade level with watchlist bookmarks and WhatsApp sharing.
+                            <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+                        </p>
+                    </div>
+                    <a href="#videos" class="text-xs font-black uppercase tracking-widest text-sky-700 hover:text-sky-900">Open Videos Hub &rarr;</a>
+                </div>
+
+                <div class="bg-white p-7 rounded-[28px] shadow-md border border-emerald-200 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block text-[10px] font-black uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-3">Local Business</span>
+                        <h3 class="text-lg font-black text-slate-900 mb-2">SMART-KATZ Barber Shop &amp; Tech Services Ltd</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                            Barbering operations, staff tracking, computer services, digital file transfers, printing and photocopying in Chienge District. You could get your own personal website, app or system for an program...
+                            <br><a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+                        </p>
+                    </div>
+                    <a href="https://katongo-coder.github.io/Smart/" target="_blank" rel="noopener noreferrer" class="text-xs font-black uppercase tracking-widest text-emerald-700 hover:text-emerald-900">Launch SMART-KATZ &rarr;</a>
+                </div>
+
+                <div class="bg-white p-7 rounded-[28px] shadow-md border-2 border-purple-200 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block text-[10px] font-black uppercase tracking-widest text-purple-700 bg-purple-50 px-3 py-1 rounded-full mb-3">Web Development</span>
+                        <h3 class="text-lg font-black text-slate-900 mb-2">Custom Web &amp; Columns and Rows Automation</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                            Serverless web apps powered by HTML, Tailwind CSS, JavaScript and Database backed websites for small-business payroll, inventory and E-school records. Also conduct online Tutorials from Grade 7, Form 1 to 6,Grade 11, 12 and G.C.E. Contact Us now.. 
+
+                        <br><a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request One</a>
+                        </p>
+                        <p id="webDevAuthNote" class="text-[11px] font-bold text-purple-800 bg-purple-50 border border-purple-200 rounded-xl p-2.5 mb-4">
+                            Sign up or log in through the Dashboard and developer services.
+                        </p>
+                    </div>
+                    <div id="webDevActionWrap" class="flex flex-wrap gap-2">
+                        <a href="index_royal_violet.html" class="flex-1 text-center bg-purple-700 text-white px-4 py-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider hover:bg-purple-600 transition shadow-sm">Sign Up / Login Portal &rarr;</a>
+                        <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIDEOS HUB SECTION -->
+        <section id="videos" class="bg-white p-6 sm:p-8 rounded-[32px] shadow-md border border-sky-200 scroll-mt-24">
+            <div id="videoAlertBanner" class="mb-5 p-4 rounded-2xl bg-sky-950 text-white border border-sky-700 no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-sky-300 text-slate-950 shrink-0 mt-0.5">
+                            Videos (<span id="unreadVideoAlertCount">0</span>)
+                        </span>
+                        <div>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-sky-300">New Videos Arrival Notifications (Admin Feed)</p>
+                            <p id="latestVideoAlertText" class="text-xs sm:text-sm font-bold text-white mt-0.5">No new YouTube video arrival alerts yet. Admin uploads automatically populate this alert card.</p>
+                            
+                        </div>
+                          <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request</a>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0 no-print">
+                        <button type="button" onclick="toggleVideoAlertsList()" id="toggleVideoAlertsBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-black uppercase tracking-wider transition">Alerts Feed</button>
+                        <button type="button" onclick="markAllVideoAlertsRead()" class="px-3 py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 text-slate-950 text-[11px] font-black uppercase tracking-wider transition">Mark Read</button>
+                        <a href="index_admin.html#card-publish-quiz" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black uppercase tracking-wider transition">Admin Upload</a>
+                    </div>
+                </div>
+                <div id="videoAlertsList" class="hidden mt-3 space-y-2 border-t border-sky-800 pt-3"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                    <p class="text-[10px] font-black text-sky-600 uppercase tracking-widest">YouTube Lesson Library &amp; Watchlist</p>
+                    <h2 class="text-xl font-black text-slate-900">Videos Hub by Grade</h2>
+                </div>
+                <div class="flex flex-wrap gap-2 no-print">
+                    <button type="button" onclick="syncVideoPortalData()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-black uppercase">Sync Videos</button>
+                    <button type="button" onclick="toggleVideoGrades(true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-black uppercase">Expand All</button>
+                    <button type="button" onclick="toggleVideoGrades(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-black uppercase">Collapse All</button>
+                    <button type="button" onclick="copyVideosWhatsApp()" id="vidWaBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black uppercase">Share Videos</button>
+                </div>
+            </div>
+
+            <div id="watchlistBar" class="hidden mb-4 p-3 rounded-2xl bg-sky-50 border border-sky-200 no-print">
+                <p class="text-[10px] font-black uppercase tracking-widest text-sky-700 mb-2">Saved YouTube Watchlist</p>
+                <div id="watchlistChips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3 mb-4 no-print">
+                <input type="search" id="videoSearch" oninput="filterVideos()" placeholder="Search YouTube video lesson (e.g., Excel, Networking, Biology)..." class="sm:col-span-2 p-3 rounded-2xl border border-slate-200 text-sm outline-none focus:ring-4 focus:ring-sky-100">
+                <select id="videoGradeFilter" onchange="filterVideos()" class="p-3 rounded-2xl border border-slate-200 text-sm bg-white outline-none focus:ring-4 focus:ring-sky-100">
+                    <option value="all">All Levels (8)</option>
+                    <option value="grade-7">Grade 7</option>
+                    <option value="form-1">Form 1</option>
+                    <option value="form-2">Form 2</option>
+                    <option value="form-3">Form 3</option>
+                    <option value="form-4">Form 4</option>
+                    <option value="grade-11">Grade 11</option>
+                    <option value="grade-12">Grade 12</option>
+                    <option value="gce">Grade 12 G.C.E</option>
+                </select>
+            </div>
+
+            <div id="videoPlayerCard" class="hidden mb-5 p-4 rounded-2xl bg-slate-950 text-white border border-slate-800">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span id="videoPlayerTitle" class="text-xs font-black text-amber-300">YouTube Video Preview</span>
+                    <div class="flex items-center gap-3">
+                        <a id="videoWatchExternal" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-sky-300 hover:underline">Open on YouTube &nearr;</a>
+                        <button type="button" onclick="closeVideoPreview()" class="text-[11px] font-bold text-slate-300 hover:text-white">Close &times;</button>
+                    </div>
+                </div>
+                <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-900">
+                    <iframe id="videoPlayerFrame" class="w-full h-full" src="" title="Lesson Video" allowfullscreen loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3 mb-5 text-xs">
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-black uppercase">Grade 12</span>
+                        <h3 class="font-black text-slate-900 mt-2"> Mathematics &amp; Measurements</h3>
+                        <p class="text-slate-600 mt-1">YouTube walkthrough for students &amp; teachers.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="openVideoPreview('Grade 12: Measuration', 'https://youtu.be/cgmZ4MPWD20?si=qgBCHeRpz6Q75uGz')" class="flex-1 py-2 rounded-xl bg-sky-600 text-white font-bold">Watch</button>
+                        <button type="button" onclick="toggleWatchlist('Grade 12: Mat', 'https://youtu.be/cgmZ4MPWD20?si=qgBCHeRpz6Q75uGz')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold">Save</button>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">Form 4</span>
+                        <h3 class="font-black text-slate-900 mt-2">Grade 12 Mathematics</h3>
+                        <p class="text-slate-600 mt-1">Measuration &amp; video revision.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="openVideoPreview('Form 4: Networking Basics', 'https://youtu.be/cgmZ4MPWD20?si=qgBCHeRpz6Q75uGz')" class="flex-1 py-2 rounded-xl bg-sky-600 text-white font-bold">Watch</button>
+                        <button type="button" onclick="toggleWatchlist('Form 4: Networking Basics', 'https://youtu.be/cgmZ4MPWD20?si=qgBCHeRpz6Q75uGz')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold">Save</button>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase">Grade 7</span>
+                        <h3 class="font-black text-slate-900 mt-2">C.T.S &amp; Science Revision</h3>
+                        <p class="text-slate-600 mt-1">Request custom YouTube lessons below.</p>
+                    </div>
+                    <a href="#private-hub" class="text-center py-2 rounded-xl bg-slate-900 text-white font-bold">Request Video</a>
+                </div>
+            </div>
+
+            <div id="videoGradeList" class="space-y-2.5 text-xs font-bold">
+                <details data-level="grade-7" open class="vid-card rounded-2xl border border-amber-200 bg-amber-50/40 overflow-hidden">
+                    <summary class="p-3.5 cursor-pointer flex justify-between font-black text-slate-900"><span>Grade 7 YouTube Videos (Maths, English, Science, Social Studies, Icibemba, Special Papers, C.T.S)</span><span>&#9662;</span></summary>
+                    <div class="p-3.5 pt-1 space-y-2">
+                        <div class="dynamic-video-slot grid sm:grid-cols-2 gap-2"></div>
+                        <div class="grid sm:grid-cols-2 gap-2">
+                            <a href="#private-hub" class="vid-item p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Mathematics &amp; Special Papers</span><span class="text-slate-400">Request</span></a>
+                            <a href="#private-hub" class="vid-item p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Integrated Science &amp; C.T.S</span><span class="text-slate-400">Request</span></a>
+                        </div>
+                    </div>
+                </details>
+                <details data-level="form-1" class="vid-card rounded-2xl border border-rose-200 bg-rose-50/40 overflow-hidden">
+                    <summary class="p-3.5 cursor-pointer flex justify-between font-black text-slate-900"><span>Form 1 YouTube Videos (ICT, Biology, Science, Maths, English, Social Studies)</span><span>&#9662;</span></summary>
+                    <div class="p-3.5 pt-1 space-y-2">
+                        <div class="dynamic-video-slot grid sm:grid-cols-2 gap-2"></div>
+                        <div class="grid sm:grid-cols-2 gap-2">
+                            <a href="#private-hub" class="vid-item p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between"><span>ICT &amp; Computer Hardware</span><span class="text-slate-400">Request</span></a>
+                            <a href="#private-hub" class="vid-item p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Biology &amp; Integrated Science</span><span class="text-slate-400">Request</span></a>
+                        </div>
+                    </div>
+                </details>
+                <details data-level="form-2" open class="vid-card rounded-2xl border border-indigo-200 bg-indigo-50/40 overflow-hidden">
+                    <summary class="p-3.5 cursor-pointer flex justify-between font-black text-slate-900"><span>Form 2 YouTube Videos</span><span>&#9662;</span></summary>
+                    <div class="p-3.5 pt-1 space-y-2">
+                        <div class="dynamic-video-slot grid sm:grid-cols-2 gap-2"></div>
+                        <div class="grid sm:grid-cols-2 gap-2">
+                            <a href="#private-hub" class="vid-item p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Microsoft Excel Walkthrough</span><span class="text-slate-400">Request</span></a>
+                            <a href="#private-hub" class="vid-item p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Microsoft Word Processing</span><span class="text-slate-400">Request</span></a>
+                            <a href="#private-hub" class="vid-item p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Internet &amp; Email Basics</span><span class="text-slate-400">Request</span></a>
+                            <a href="#private-hub" class="vid-item p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Digital Safety &amp; File Mgmt</span><span class="text-slate-400">Request</span></a>
+                        </div>
+                    </div>
+                </details>
+                <details data-level="form-3" class="vid-card rounded-2xl border border-violet-200 bg-violet-50/40 overflow-hidden">
+                    <summary class="p-3.5 cursor-pointer flex justify-between font-black text-slate-900"><span>Form 3 YouTube Videos (ICT, Biology, Maths, Chemistry, Physics, Civics)</span><span>&#9662;</span></summary>
+                    <div class="p-3.5 pt-1 space-y-2"><div class="dynamic-video-slot grid sm:grid-cols-2 gap-2"></div><a href="#private-hub" class="vid-item block p-2.5 rounded-xl bg-white border border-slate-200">Request Form 3 Video Pack</a></div>
+                </details>
+                <details data-level="form-4" open class="vid-card rounded-2xl border border-emerald-200 bg-emerald-50/40 overflow-hidden">
+                    <summary class="p-3.5 cursor-pointer flex justify-between font-black text-slate-900"><span>Form 4 YouTube Videos (Networking, Biology, Chemistry, Physics)</span><span>&#9662;</span></summary>
+                    <div class="p-3.5 pt-1 space-y-2"><div class="dynamic-video-slot grid sm:grid-cols-2 gap-2"></div><a href="#private-hub" class="vid-item block p-2.5 rounded-xl bg-white border border-slate-200">Request Form 4 Networking Videos</a></div>
+                </details>
+                <details data-level="grade-11" class="vid-card rounded-2xl border border-sky-200 bg-sky-50/40 overflow-hidden">
+                    <summary class="p-3.5 cursor-pointer flex justify-between font-black text-slate-900"><span>Grade 11 &amp; 12 / G.C.E YouTube Videos</span><span>&#9662;</span></summary>
+                    <div class="p-3.5 pt-1 space-y-2"><div class="dynamic-video-slot grid sm:grid-cols-2 gap-2"></div><a href="#private-hub" class="vid-item block p-2.5 rounded-xl bg-white border border-slate-200">Request Senior / G.C.E Video Series</a></div>
+                </details>
+            </div>
+        </section>
+
+        <!-- PRIVATE INTERACTIVE QUIZZES, VIDEOS & INTERACTION HUB -->
+        <section id="private-hub" class="bg-slate-900 text-white p-6 sm:p-8 rounded-[32px] shadow-xl border-2 border-amber-400/60 scroll-mt-24 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-400 text-slate-950">Private Access</span>
+                    <h2 class="text-xl font-black mt-2">Private Interactive Quizzes, Videos &amp; Tutoring</h2>
+                    <p class="text-xs text-slate-300 mt-1">For learners, schools, or clients requesting private interactive quizzes, unlisted video lessons, or 1-on-1 interaction.</p>
+                </div>
+                <span class="text-xs font-bold text-amber-300">Sender: <span id="privateHubSender">Guest</span></span>
+            </div>
+
+            <form id="privateHubForm" class="space-y-3 bg-white/5 border border-white/10 rounded-2xl p-4">
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <input type="text" id="pName" required placeholder="Your Name" class="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                    <input type="text" id="pContact" required placeholder="WhatsApp / Phone / Email" class="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                    <select id="pMode" class="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        <option value="Private Interactive Quiz">Private Interactive Quiz</option>
+                        <option value="Private Video Lessons">Private Video Lessons</option>
+                        <option value="1-on-1 Tutor Interaction">1-on-1 Tutor Interaction</option>
+                    </select>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <select id="pGrade" class="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        <option value="grade-7">Grade 7</option>
+                        <option value="form-1">Form 1</option>
+                        <option value="form-2">Form 2</option>
+                        <option value="form-3">Form 3</option>
+                        <option value="form-4">Form 4</option>
+                        <option value="grade-11">Grade 11</option>
+                        <option value="grade-12">Grade 12</option>
+                        <option value="gce">Grade 12 G.C.E</option>
+                    </select>
+                    <input type="text" id="pPasscode" placeholder="Preferred Passcode / Label (optional)" class="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                </div>
+                <textarea id="pNotes" rows="2" required placeholder="Specify topics, schedule, or private quiz/video requirements..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+                <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition">
+                    Request Private Access (Syncs to Database)
+                </button>
+                <p id="privateHubStatus" class="hidden text-center text-xs font-bold text-emerald-300"></p>
+            </form>
+        </section>
+
+        <!-- Categorized Quiz Hub -->
+        <section id="quizzes" class="bg-white p-6 sm:p-8 rounded-[32px] shadow-md border border-slate-200 scroll-mt-24">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Student Portal Links by Grade (Auto-Updated by Admin)</p>
+                    <h2 class="text-xl font-black text-slate-900">Interactive Quiz Hub</h2>
+                </div>
+                <div class="flex flex-wrap gap-2 no-print">
+                    <button type="button" onclick="syncQuizPortalData()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-black uppercase tracking-wider transition">Sync Quizzes</button>
+                    <button type="button" onclick="toggleAllLevels(true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-black uppercase tracking-wider transition">Expand All</button>
+                    <button type="button" onclick="toggleAllLevels(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-black uppercase tracking-wider transition">Collapse All</button>
+                    <button type="button" onclick="copyWhatsAppHub()" id="waBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black uppercase tracking-wider transition">Copy WhatsApp Share</button>
+                    <br> <a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request Quiz</a>
+                </div>
+            </div>
+
+            <div id="recentQuizBar" class="hidden mb-4 p-3 rounded-2xl bg-slate-50 border border-slate-200 no-print">
+                <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Recently Opened Quizzes</p>
+                <div id="recentQuizChips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3 mb-5 no-print">
+                <input type="search" id="quizSearch" oninput="filterQuizzes()" placeholder="Search subject or topic (e.g., Excel, Networking)..." class="sm:col-span-2 p-3 rounded-2xl border border-slate-200 text-sm outline-none focus:ring-4 focus:ring-indigo-100">
+                <select id="levelFilter" onchange="filterQuizzes()" class="p-3 rounded-2xl border border-slate-200 text-sm bg-white outline-none focus:ring-4 focus:ring-indigo-100">
+                    <option value="all">All Levels (8)</option>
+                    <option value="grade-7">Grade 7</option>
+                    <option value="form-1">Form 1</option>
+                    <option value="form-2">Form 2</option>
+                    <option value="form-3">Form 3</option>
+                    <option value="form-4">Form 4</option>
+                    <option value="grade-11">Grade 11</option>
+                    <option value="grade-12">Grade 12</option>
+                    <option value="gce">Grade 12 G.C.E</option>
+                </select>
+            </div>
+
+            <div id="gradeAccordion" class="space-y-3">
+                <details data-level="grade-7" open class="grade-card group rounded-2xl border border-amber-200 bg-amber-50/40 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-black text-slate-900 text-sm select-none hover:bg-amber-50 transition"><span>Grade 7 Quizzes</span><span class="text-slate-500">&#9662;</span></summary>
+                    <div class="p-4 pt-1 space-y-2.5">
+                        <div class="dynamic-quiz-slot grid sm:grid-cols-2 gap-2.5 text-xs font-bold"></div>
+                        <div class="grid sm:grid-cols-2 gap-2.5 text-xs font-bold">
+                            <a href="#request-quiz" class="quiz-link p-3 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Grade 7 Mathematics &amp; Special Papers</span><span class="text-slate-400">Request</span></a>
+                            <a href="#request-quiz" class="quiz-link p-3 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Grade 7 Science, English &amp; Icibemba</span><span class="text-slate-400">Request</span></a>
+                        </div>
+                    </div>
+                </details>
+                <details data-level="form-1" class="grade-card group rounded-2xl border border-rose-200 bg-rose-50/40 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-black text-slate-900 text-sm select-none hover:bg-rose-50 transition"><span>Form 1 Quizzes</span><span class="text-slate-500">&#9662;</span></summary>
+                    <div class="p-4 pt-1 space-y-2.5"><div class="dynamic-quiz-slot grid sm:grid-cols-2 gap-2.5 text-xs font-bold"></div><a href="#request-quiz" class="quiz-link block p-3 rounded-xl bg-white border border-slate-200 text-xs font-bold">Request Form 1 Quiz</a></div>
+                </details>
+                <details data-level="form-2" open class="grade-card group rounded-2xl border border-indigo-200 bg-indigo-50/40 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-black text-slate-900 text-sm select-none hover:bg-indigo-50 transition"><span>Form 2 Quizzes (Live Links)</span><span class="text-slate-500">&#9662;</span></summary>
+                    <div class="p-4 pt-1 space-y-2.5">
+                        <div class="dynamic-quiz-slot grid sm:grid-cols-2 gap-2.5 text-xs font-bold"></div>
+                        <div class="grid sm:grid-cols-2 gap-2.5 text-xs font-bold">
+                            <a href="https://katongo-coder.github.io/Form-2-Microsoft-Excel/" target="_blank" rel="noopener noreferrer" onclick="trackRecentQuiz('Form 2: Microsoft Excel', this.href)" class="quiz-link p-3 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Form 2: Microsoft Excel</span><span class="text-indigo-600">&nearr;</span></a>
+                            <a href="https://katongo-coder.github.io/Form-2-Microsoft-Word-Processing/" target="_blank" rel="noopener noreferrer" onclick="trackRecentQuiz('Form 2: Microsoft Word', this.href)" class="quiz-link p-3 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Form 2: Microsoft Word Processing</span><span class="text-indigo-600">&nearr;</span></a>
+                            <a href="https://katongo-coder.github.io/Form-2-Introduction-to-Internet-and-email/" target="_blank" rel="noopener noreferrer" onclick="trackRecentQuiz('Form 2: Internet & Email', this.href)" class="quiz-link p-3 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Form 2: Internet &amp; Email</span><span class="text-indigo-600">&nearr;</span></a>
+                            <a href="https://katongo-coder.github.io/Form-2-File-Management-and-Compression/" target="_blank" rel="noopener noreferrer" onclick="trackRecentQuiz('Form 2: File Management', this.href)" class="quiz-link p-3 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Form 2: File Management &amp; Compression</span><span class="text-indigo-600">&nearr;</span></a>
+                            <a href="https://katongo-coder.github.io/Form-2-Digital-Safety/" target="_blank" rel="noopener noreferrer" onclick="trackRecentQuiz('Form 2: Digital Safety', this.href)" class="quiz-link p-3 rounded-xl bg-white border border-slate-200 flex justify-between"><span>Form 2: Digital Safety</span><span class="text-indigo-600">&nearr;</span></a>
+                        </div>
+                    </div>
+                </details>
+                <details data-level="form-3" class="grade-card group rounded-2xl border border-violet-200 bg-violet-50/40 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-black text-slate-900 text-sm select-none hover:bg-violet-50 transition"><span>Form 3 Quizzes</span><span class="text-slate-500">&#9662;</span></summary>
+                    <div class="p-4 pt-1 space-y-2.5"><div class="dynamic-quiz-slot grid sm:grid-cols-2 gap-2.5 text-xs font-bold"></div><a href="#request-quiz" class="quiz-link block p-3 rounded-xl bg-white border border-slate-200 text-xs font-bold">Request Form 3 Quiz</a></div>
+                </details>
+                <details data-level="form-4" open class="grade-card group rounded-2xl border border-emerald-200 bg-emerald-50/40 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-black text-slate-900 text-sm select-none hover:bg-emerald-50 transition"><span>Form 4 Quizzes (Live Links)</span><span class="text-slate-500">&#9662;</span></summary>
+                    <div class="p-4 pt-1 space-y-2.5">
+                        <div class="dynamic-quiz-slot grid sm:grid-cols-2 gap-2.5 text-xs font-bold"></div>
+                        <a href="https://katongo-coder.github.io/Form-4-Computer-networking/" target="_blank" rel="noopener noreferrer" onclick="trackRecentQuiz('Form 4: Computer Networking', this.href)" class="quiz-link flex justify-between p-3 rounded-xl bg-white border border-slate-200 text-xs font-bold"><span>Form 4: Computer Networking</span><span class="text-emerald-700">&nearr;</span></a>
+                    </div>
+                </details>
+                <details data-level="grade-11" class="grade-card group rounded-2xl border border-sky-200 bg-sky-50/40 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-black text-slate-900 text-sm select-none hover:bg-sky-50 transition"><span>Grade 11 Quizzes</span><span class="text-slate-500">&#9662;</span></summary>
+                    <div class="p-4 pt-1 space-y-2.5"><div class="dynamic-quiz-slot grid sm:grid-cols-2 gap-2.5 text-xs font-bold"></div><a href="#request-quiz" class="quiz-link block p-3 rounded-xl bg-white border border-slate-200 text-xs font-bold">Request Grade 11 Quiz</a></div>
+                </details>
+                <details data-level="grade-12" class="grade-card group rounded-2xl border border-slate-300 bg-slate-100/70 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-black text-slate-900 text-sm select-none hover:bg-slate-200/60 transition"><span>Grade 12 Quizzes</span><span class="text-slate-500">&#9662;</span></summary>
+                    <div class="p-4 pt-1 space-y-2.5"><div class="dynamic-quiz-slot grid sm:grid-cols-2 gap-2.5 text-xs font-bold"></div><a href="#request-quiz" class="quiz-link block p-3 rounded-xl bg-white border border-slate-200 text-xs font-bold">Request Grade 12 Quiz</a></div>
+                </details>
+                <details data-level="gce" class="grade-card group rounded-2xl border border-orange-200 bg-orange-50/40 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-black text-slate-900 text-sm select-none hover:bg-orange-50 transition"><span>Grade 12 G.C.E Quizzes</span><span class="text-slate-500">&#9662;</span></summary>
+                    <div class="p-4 pt-1 space-y-2.5"><div class="dynamic-quiz-slot grid sm:grid-cols-2 gap-2.5 text-xs font-bold"></div><a href="#request-quiz" class="quiz-link block p-3 rounded-xl bg-white border border-slate-200 text-xs font-bold">Request G.C.E Quiz</a></div>
+                </details>
+            </div>
+            <p id="noQuizMatch" class="hidden text-center text-xs font-bold text-slate-500 mt-4">No matching grade or subject found.</p>
+        </section>
+
+        <!-- STUDENT QUIZ SUGGESTION CARD -->
+        <section id="request-quiz" class="bg-white p-6 sm:p-8 rounded-[32px] shadow-md border-2 border-amber-200 scroll-mt-24 no-print">
+            <div class="mb-4">
+                <p class="text-[10px] font-black text-amber-700 uppercase tracking-widest">Student Suggestion Card</p>
+                <h2 class="text-xl font-black text-slate-900">Request a Specific Quiz from Admin</h2>
+                <br><a href="#contact" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Request One</a>
+            </div>
+            <form id="quizSuggestionForm" class="space-y-4">
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <select id="qGrade" required class="p-3.5 rounded-2xl border border-slate-200 text-sm bg-white">
+                        <option value="grade-7">Grade 7</option><option value="form-1">Form 1</option><option value="form-2">Form 2</option>
+                        <option value="form-3">Form 3</option><option value="form-4">Form 4</option><option value="grade-11">Grade 11</option>
+                        <option value="grade-12">Grade 12</option><option value="gce">Grade 12 G.C.E</option>
+                    </select>
+                    <input type="text" id="qSubject" required placeholder="Subject (e.g., ICT, Biology)" class="p-3.5 rounded-2xl border border-slate-200 text-sm">
+                    <input type="text" id="qTopic" required placeholder="Topic (e.g., Topologies, Osmosis)" class="p-3.5 rounded-2xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <input type="text" id="qStudent" placeholder="Your Name / Class (optional)" class="p-3.5 rounded-2xl border border-slate-200 text-sm">
+                    <input type="text" id="qNotes" placeholder="Exam term or extra notes (optional)" class="p-3.5 rounded-2xl border border-slate-200 text-sm">
+                </div>
+                <button type="submit" id="qSubmitBtn" class="w-full bg-amber-500 text-slate-950 py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-amber-400 transition shadow-md">Send Quiz Request to Admin</button>
+                <p id="quizRequestStatus" class="hidden text-center text-xs font-bold"></p>
+            </form>
+        </section>
+
+        <!-- PUBLIC BOARD -->
+        <section id="public-board" class="bg-white p-6 sm:p-8 rounded-[32px] shadow-md border border-indigo-200 scroll-mt-24">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                    <p class="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Database Community Feed</p>
+                    <h2 class="text-xl font-black text-slate-900">Public Messages, Notes &amp; Requests</h2>
+                </div>
+                <button type="button" onclick="loadServiceMessages()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-black uppercase">Sync Sheet</button>
+            </div>
+
+            <!-- Public Board Filter & Search -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 no-print">
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-pfilter="ALL" onclick="setPublicFilter('ALL')" class="pub-filter px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white">All</button>
+                    <button type="button" data-pfilter="Request" onclick="setPublicFilter('Request')" class="pub-filter px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Requests</button>
+                    <button type="button" data-pfilter="Message" onclick="setPublicFilter('Message')" class="pub-filter px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Messages</button>
+                    <button type="button" data-pfilter="Note" onclick="setPublicFilter('Note')" class="pub-filter px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Notes</button>
+                    <button type="button" data-pfilter="Reminder" onclick="setPublicFilter('Reminder')" class="pub-filter px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Reminders</button>
+                </div>
+                <input type="search" id="publicBoardSearch" oninput="renderPublicAndPrivateBoards()" placeholder="Search public board..." class="p-2 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-indigo-100 sm:w-56">
+            </div>
+
+            <p id="publicBoardStatus" class="text-[11px] font-bold text-slate-500 mb-3">Loading public items from Database...</p>
+            <div id="publicBoardList" class="space-y-3"></div>
+        </section>
+
+        <!-- PRIVATE BOARD -->
+        <section id="private-board" class="bg-slate-900 text-white p-6 sm:p-8 rounded-[32px] shadow-md border border-slate-800 scroll-mt-24 no-print">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div>
+                    <p class="text-[10px] font-black text-amber-400 uppercase tracking-widest">Sender-Only View</p>
+                    <h2 class="text-xl font-black">My Private Messages &amp; Notes</h2>
+                </div>
+                <button type="button" onclick="togglePrivateCard()" id="togglePrivateBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-black uppercase">Expand</button>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Sender ID: <span id="senderIdLabel" class="text-amber-300 font-bold">Guest</span></p>
+            <div id="privateBoardWrap" class="hidden space-y-2.5"></div>
+        </section>
+
+        <!-- Service Inquiry Form -->
+        <section id="contact" class="bg-white p-8 rounded-[32px] shadow-xl border border-slate-200 scroll-mt-24 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 mb-1">Request an App, System, Database backed websites or eShop in your Personal Details</h2>
+                    <p class="text-xs text-slate-500">Connected to Database • Feel Free to Share Public or Private messages, notes, reminders or requests.</p>
+                </div>
+                <button type="button" onclick="downloadInquiries()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-black uppercase self-start">Export Saved CSV</button>
+            </div>
+            <form id="inquiryForm" class="space-y-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <input type="text" id="cName" required placeholder="Your Name" class="w-full p-3.5 rounded-2xl border border-slate-200 text-sm">
+                    <input type="text" id="cContact" required placeholder="Phone / WhatsApp or Email" class="w-full p-3.5 rounded-2xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <select id="cType" class="w-full p-3.5 rounded-2xl border border-slate-200 text-sm bg-white">
+                        <option value="Request">Type: Request</option><option value="Message">Type: Message</option>
+                        <option value="Note">Type: Note</option><option value="Reminder">Type: Reminder</option>
+                    </select>
+                    <select id="cVisibility" class="w-full p-3.5 rounded-2xl border border-slate-200 text-sm bg-white font-bold">
+                        <option value="Private">🔒 Private (Sender Only)</option><option value="Public">🌍 Public (Community Board)</option>
+                    </select>
+                    <select id="cService" class="w-full p-3.5 rounded-2xl border border-slate-200 text-sm bg-white">
+                        <option value="Custom Database Website / E-School System">Custom Database Website / E-School System</option>
+                        <option value="Custom Online Quiz / School Portal">Custom Online Quiz / School Portal</option>
+                        <option value="Private Video & Quiz Pack">Private Video &amp; Quiz Pack</option>
+                        <option value="SMART-KATZ Barber Shop / Printing / Tech">SMART-KATZ Barber Shop / Printing / Tech</option>
+                        <option value="Web Development / Sheets Automation">Web Development / Sheets Automation</option>
+                        <option value="TikTok Ads Setup Support">TikTok Ads Setup Support</option>
+                        <option value="General Collaboration">General Collaboration</option>
+                        <option value="E-School Portal Tracking Performance and Absenteeism online">E-School Portal Tracking Performance and Absenteeism online </option>
+                    </select>
+                </div>
+                <textarea id="cMsg" rows="3" required placeholder="Write your message, note, reminder or service request..." class="w-full p-3.5 rounded-2xl border border-slate-200 text-sm"></textarea>
+                <button type="submit" id="sendBtn" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-800 transition shadow-md">Submit to Database</button>
+                <p id="formStatus" class="hidden text-center text-xs font-bold"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="rotating-section no-print">
+        <div class="rotating-text bg-white px-10 py-5 rounded-full shadow-lg border-2 border-slate-200 font-black text-slate-800 uppercase text-xs tracking-widest">Prepared By Mr. Katongo & Mumba</div>
+    </footer>
+    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-6 no-print">&copy; <span id="copyYear">2027</span> Designed By Mr Mumba</p>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbycXey6qAn7rXEFfPnlzxAsju4WjW-XbE8SojVXPQI8Li3F2oz0jnJwrmSqdxoCpcAl/exec";
+        const STORAGE_KEY = 'katongo_service_inquiries_v2';
+        const SENDER_ID_KEY = 'katongo_sender_key_v1';
+        const QUIZ_REQ_KEY = 'katongo_quiz_requests_v1';
+        const PUB_QUIZ_KEY = 'katongo_published_quizzes_v1';
+        const QUIZ_ALERTS_KEY = 'katongo_quiz_alerts_v1';
+        const READ_ALERTS_KEY = 'katongo_read_alert_ids_v1';
+        const RECENT_QUIZ_KEY = 'katongo_recent_quizzes_v1';
+        const WATCHLIST_KEY = 'katongo_video_watchlist_v1';
+        const PUB_VIDEO_KEY = 'katongo_published_videos_v1';
+        const VIDEO_ALERTS_KEY = 'katongo_video_alerts_v1';
+        const READ_VIDEO_ALERTS_KEY = 'katongo_read_video_alert_ids_v1';
+
+        const GRADE_LABELS = {
+            'grade-7': 'Grade 7', 'form-1': 'Form 1', 'form-2': 'Form 2', 'form-3': 'Form 3',
+            'form-4': 'Form 4', 'grade-11': 'Grade 11', 'grade-12': 'Grade 12', 'gce': 'Grade 12 G.C.E'
+        };
+
+        const currentYear = new Date().getFullYear();
+        document.getElementById('copyYear').innerText = currentYear > 2026 ? `2026–${currentYear}` : '2026';
+
+        let allMessagesCache = [];
+        let privateExpanded = false;
+        let activePublicFilter = 'ALL';
+        let autoSyncTimer = null;
+
+        function formatTime24h(date = new Date()) {
+            return date.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+        }
+
+        function setConnStatus(state, text) {
+            const dot = document.getElementById('connDot');
+            const label = document.getElementById('connStatusText');
+            if (!dot || !label) return;
+            dot.className = 'inline-block w-2.5 h-2.5 rounded-full ' + (
+                state === 'ok' ? 'bg-emerald-400' :
+                state === 'sync' ? 'bg-amber-400 animate-pulse' : 'bg-rose-400'
+            );
+            label.innerText = text;
+        }
+
+        async function postToSheets(payload) {
+            return fetch(SCRIPT_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        function toggleAutoSync() {
+            const enabled = document.getElementById('autoSyncToggle').checked;
+            if (autoSyncTimer) {
+                clearInterval(autoSyncTimer);
+                autoSyncTimer = null;
+            }
+            if (enabled) {
+                autoSyncTimer = setInterval(syncAllPortalData, 60000);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function extractYouTubeId(url) {
+            const raw = String(url || '').trim();
+            if (!raw) return '';
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+            ];
+            for (const p of patterns) {
+                const m = raw.match(p);
+                if (m && m[1]) return m[1];
+            }
+            return '';
+        }
+
+        function isYouTubeUrl(url) {
+            return Boolean(extractYouTubeId(url));
+        }
+
+        function toYouTubeEmbedUrl(url) {
+            const vid = extractYouTubeId(url);
+            return vid ? `https://www.youtube.com/embed/${vid}` : '';
+        }
+
+        function toYouTubeWatchUrl(url) {
+            const vid = extractYouTubeId(url);
+            return vid ? `https://www.youtube.com/watch?v=${vid}` : '';
+        }
+
+        function getSenderKey() {
+            const authKey = sessionStorage.getItem('current_worker_key');
+            if (authKey) return authKey;
+            let k = localStorage.getItem(SENDER_ID_KEY);
+            if (!k) {
+                k = 'guest-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+                localStorage.setItem(SENDER_ID_KEY, k);
+            }
+            return k;
+        }
+
+        function requestDatabaseSystem() {
+            const serviceSel = document.getElementById('cService');
+            const msgBox = document.getElementById('cMsg');
+            serviceSel.value = 'Custom Database Website / E-School System';
+            if (!msgBox.value.trim()) {
+                msgBox.value = 'I would like to request a database-backed website with user login and live data sync (similar to SMART-KATZ).';
+            }
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('cName').focus();
+        }
+
+        function applyAuthUI() {
+            const sender = getSenderKey();
+            const isAuthed = sessionStorage.getItem('sys_royal_violet_authenticated') === 'true';
+            const userName = sessionStorage.getItem('current_worker_name') || '';
+            document.getElementById('senderIdLabel').innerText = isAuthed && userName ? userName : sender;
+            document.getElementById('privateHubSender').innerText = isAuthed && userName ? userName : sender;
+            if (isAuthed && userName) {
+                document.getElementById('navAuthBadge').innerText = `Hi, ${userName.split(' ')[0]} • Portal`;
+                document.getElementById('webDevAuthNote').className = 'text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 mb-4';
+                document.getElementById('webDevAuthNote').innerText = `Authenticated as ${userName}. GitHub (katongo-coder) and developer tools are unlocked.`;
+                document.getElementById('webDevActionWrap').innerHTML = `
+                    <a href="https://github.com/katongo-coder" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-slate-900 text-white px-4 py-2.5 rounded-xl font-black text-[11px] uppercase">GitHub (katongo-coder) &nearr;</a>
+                    <a href="index_royal_violet.html" class="px-4 py-2.5 rounded-xl bg-purple-100 text-purple-900 font-black text-[11px] uppercase">Portal</a>
+                `;
+            }
+        }
+
+        // Videos Hub & Admin YouTube Upload Ingestion
+        function ingestAdminYouTubeUpload(payload) {
+            if (!payload || !isYouTubeUrl(payload.url)) return false;
+            const gradeLevel = GRADE_LABELS[payload.gradeLevel] ? payload.gradeLevel : 'form-2';
+            const subject = String(payload.subject || 'YouTube Lesson').trim();
+            const topic = String(payload.topic || 'New Upload').trim();
+            const watchUrl = toYouTubeWatchUrl(payload.url);
+            const id = String(payload.id || ('vid_' + Date.now()));
+
+            const videos = JSON.parse(localStorage.getItem(PUB_VIDEO_KEY) || '[]');
+            const dedupVideos = videos.filter(v => String(v.id) !== id && toYouTubeWatchUrl(v.url) !== watchUrl);
+            dedupVideos.push({ id, gradeLevel, subject, topic, url: watchUrl, source: 'admin' });
+            localStorage.setItem(PUB_VIDEO_KEY, JSON.stringify(dedupVideos));
+
+            const alerts = JSON.parse(localStorage.getItem(VIDEO_ALERTS_KEY) || '[]');
+            const dedupAlerts = alerts.filter(a => String(a.id) !== id);
+            dedupAlerts.push({
+                id,
+                gradeLevel,
+                subject,
+                topic,
+                url: watchUrl,
+                message: payload.message || `New YouTube video uploaded for ${GRADE_LABELS[gradeLevel]}: ${subject} — ${topic}`
+            });
+            localStorage.setItem(VIDEO_ALERTS_KEY, JSON.stringify(dedupAlerts));
+
+            renderPublishedVideos(dedupVideos);
+            renderVideoAlerts(dedupAlerts);
+            return true;
+        }
+
+        function renderPublishedVideos(videos) {
+            document.querySelectorAll('.dynamic-video-slot').forEach(el => { el.innerHTML = ''; });
+            (videos || []).filter(v => isYouTubeUrl(v.url)).forEach(v => {
+                const slot = document.querySelector(`#videoGradeList .vid-card[data-level="${v.gradeLevel}"] .dynamic-video-slot`);
+                if (!slot) return;
+                const title = `${v.subject || 'YouTube Video'}: ${v.topic || ''}`;
+                const watchUrl = toYouTubeWatchUrl(v.url);
+                slot.insertAdjacentHTML('beforeend', `
+                    <button type="button" onclick="openVideoPreview('${escapeHtml(title)}', '${escapeHtml(watchUrl)}')" class="vid-item p-2.5 rounded-xl bg-white border-2 border-sky-300 flex justify-between gap-2 text-left">
+                        <span><span class="px-1.5 py-0.5 rounded bg-sky-300 text-slate-950 text-[9px] font-black mr-1.5">YT NEW</span>${escapeHtml(title)}</span>
+                        <span class="text-sky-700 shrink-0">&#9654;</span>
+                    </button>
+                `);
+            });
+        }
+
+        function renderVideoAlerts(alerts) {
+            const readIds = JSON.parse(localStorage.getItem(READ_VIDEO_ALERTS_KEY) || '[]');
+            const list = (alerts || []).filter(a => !a.url || isYouTubeUrl(a.url));
+            document.getElementById('unreadVideoAlertCount').innerText = list.filter(a => !readIds.includes(String(a.id))).length;
+            if (!list.length) return;
+            const latest = list[list.length - 1];
+            document.getElementById('latestVideoAlertText').innerHTML = `New <strong>${escapeHtml(GRADE_LABELS[latest.gradeLevel] || latest.gradeLevel)}</strong> YouTube video: <strong>${escapeHtml(latest.subject)} — ${escapeHtml(latest.topic)}</strong>`;
+            document.getElementById('videoAlertsList').innerHTML = list.slice().reverse().map(a => {
+                const gLabel = GRADE_LABELS[a.gradeLevel] || a.gradeLevel;
+                const watchUrl = toYouTubeWatchUrl(a.url || '');
+                return `
+                    <div class="p-3 rounded-xl bg-sky-900/70 border border-sky-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                        <div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-300 text-slate-950 mr-2">${escapeHtml(gLabel)}</span>
+                            <span>${escapeHtml(a.message || `${gLabel} YouTube video arrived: ${a.subject} — ${a.topic}`)}</span>
+                        </div>
+                        ${watchUrl ? `<button type="button" onclick="openVideoPreview('${escapeHtml(a.subject + ': ' + a.topic)}', '${escapeHtml(watchUrl)}')" class="text-amber-300 font-bold hover:underline shrink-0 text-left">Watch on Hub &#9654;</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleVideoAlertsList() {
+            const el = document.getElementById('videoAlertsList');
+            document.getElementById('toggleVideoAlertsBtn').innerText = el.classList.toggle('hidden') ? 'Alerts Feed' : 'Hide Feed';
+        }
+
+        function markAllVideoAlertsRead() {
+            const alerts = JSON.parse(localStorage.getItem(VIDEO_ALERTS_KEY) || '[]');
+            localStorage.setItem(READ_VIDEO_ALERTS_KEY, JSON.stringify(alerts.map(a => String(a.id))));
+            renderVideoAlerts(alerts);
+        }
+
+        async function syncVideoPortalData() {
+            const cachedVideos = (JSON.parse(localStorage.getItem(PUB_VIDEO_KEY) || '[]')).filter(v => isYouTubeUrl(v.url));
+            const cachedAlerts = (JSON.parse(localStorage.getItem(VIDEO_ALERTS_KEY) || '[]')).filter(a => !a.url || isYouTubeUrl(a.url));
+            renderPublishedVideos(cachedVideos);
+            renderVideoAlerts(cachedAlerts);
+            try {
+                const resp = await fetch(`${SCRIPT_API_URL}?action=fetch_video_portal&_t=${Date.now()}`, { cache: 'no-store' });
+                const res = await resp.json();
+                if (res.status === 'success') {
+                    if (Array.isArray(res.videos)) {
+                        const ytVideos = res.videos.filter(v => isYouTubeUrl(v.url));
+                        localStorage.setItem(PUB_VIDEO_KEY, JSON.stringify(ytVideos));
+                        renderPublishedVideos(ytVideos);
+                    }
+                    if (Array.isArray(res.alerts)) {
+                        const ytAlerts = res.alerts.filter(a => !a.url || isYouTubeUrl(a.url));
+                        localStorage.setItem(VIDEO_ALERTS_KEY, JSON.stringify(ytAlerts));
+                        renderVideoAlerts(ytAlerts);
+                    }
+                    return true;
+                }
+            } catch (_) {}
+            return false;
+        }
+
+        window.addEventListener('message', function(event) {
+            const data = event.data;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'ADMIN_YOUTUBE_UPLOAD' || data.action === 'publish_video') {
+                ingestAdminYouTubeUpload(data.video || data);
+            }
+        });
+        window.addEventListener('storage', function(event) {
+            if (event.key === PUB_VIDEO_KEY || event.key === VIDEO_ALERTS_KEY || event.key === READ_VIDEO_ALERTS_KEY) {
+                syncVideoPortalData();
+            }
+        });
+
+        function toggleVideoGrades(open) {
+            document.querySelectorAll('#videoGradeList .vid-card').forEach(c => { if (c.style.display !== 'none') c.open = open; });
+        }
+        function filterVideos() {
+            const q = document.getElementById('videoSearch').value.trim().toLowerCase();
+            const lvl = document.getElementById('videoGradeFilter').value;
+            document.querySelectorAll('#videoGradeList .vid-card').forEach(card => {
+                const lvlOk = lvl === 'all' || card.dataset.level === lvl;
+                const items = card.querySelectorAll('.vid-item');
+                let matches = 0;
+                items.forEach(item => {
+                    const ok = !q || item.textContent.toLowerCase().includes(q) || card.querySelector('summary').textContent.toLowerCase().includes(q);
+                    item.style.display = ok ? '' : 'none';
+                    if (ok) matches++;
+                });
+                card.style.display = lvlOk && matches > 0 ? '' : 'none';
+                if (lvlOk && matches > 0 && q) card.open = true;
+            });
+        }
+        function openVideoPreview(title, youtubeUrl) {
+            const embedUrl = toYouTubeEmbedUrl(youtubeUrl);
+            const watchUrl = toYouTubeWatchUrl(youtubeUrl);
+            if (!embedUrl) return;
+            document.getElementById('videoPlayerTitle').textContent = title;
+            document.getElementById('videoWatchExternal').href = watchUrl;
+            document.getElementById('videoPlayerFrame').src = embedUrl;
+            document.getElementById('videoPlayerCard').classList.remove('hidden');
+            document.getElementById('videoPlayerCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function closeVideoPreview() {
+            document.getElementById('videoPlayerFrame').src = '';
+            document.getElementById('videoPlayerCard').classList.add('hidden');
+        }
+        function toggleWatchlist(title, url) {
+            const watchUrl = toYouTubeWatchUrl(url);
+            if (!watchUrl) return;
+            let list = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || '[]');
+            list = list.some(x => x.url === watchUrl) ? list.filter(x => x.url !== watchUrl) : [{ title, url: watchUrl }, ...list].slice(0, 6);
+            localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+            renderWatchlist();
+        }
+        function renderWatchlist() {
+            const list = (JSON.parse(localStorage.getItem(WATCHLIST_KEY) || '[]')).filter(x => isYouTubeUrl(x.url));
+            const bar = document.getElementById('watchlistBar');
+            const chips = document.getElementById('watchlistChips');
+            if (!list.length) return bar.classList.add('hidden');
+            bar.classList.remove('hidden');
+            chips.innerHTML = list.map(x => `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white border border-sky-200 text-[11px] font-bold text-sky-800">${escapeHtml(x.title)} &nearr;</a>`).join('');
+        }
+        function copyVideosWhatsApp() {
+            const videos = (JSON.parse(localStorage.getItem(PUB_VIDEO_KEY) || '[]')).filter(v => isYouTubeUrl(v.url));
+            const lines = videos.slice(0, 4).map(v => `• ${v.subject} (${GRADE_LABELS[v.gradeLevel] || v.gradeLevel}): ${toYouTubeWatchUrl(v.url)}`);
+            const msg = "Prepared by Mr. Katongo — YouTube Videos Hub:\n" + (lines.length ? lines.join('\n') + '\n' : '') + "• Hub: " + window.location.href + "#videos";
+            navigator.clipboard.writeText(msg).then(() => {
+                const btn = document.getElementById('vidWaBtn'); const old = btn.textContent;
+                btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = old; }, 1800);
+            });
+        }
+
+        // Private Hub Request -> Service_Messages (Private)
+        document.getElementById('privateHubForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const entry = {
+                action: 'submit_service_message',
+                date: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                senderKey: getSenderKey(),
+                name: document.getElementById('pName').value.trim(),
+                contact: document.getElementById('pContact').value.trim(),
+                entryType: 'Request',
+                visibility: 'Private',
+                service: `${document.getElementById('pMode').value} (${GRADE_LABELS[document.getElementById('pGrade').value]})`,
+                message: `${document.getElementById('pNotes').value.trim()} [Passcode/Tag: ${document.getElementById('pPasscode').value.trim() || 'None'}]`
+            };
+            allMessagesCache.push(entry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allMessagesCache));
+            renderPublicAndPrivateBoards();
+            const st = document.getElementById('privateHubStatus');
+            try {
+                await postToSheets(entry);
+                st.textContent = 'Private access request submitted to Database!';
+            } catch (_) {
+                st.textContent = 'Saved locally (will sync when online).';
+            }
+            st.classList.remove('hidden');
+            this.reset();
+        });
+
+        // Quiz Hub & Alerts
+        function trackRecentQuiz(title, url) {
+            const list = JSON.parse(localStorage.getItem(RECENT_QUIZ_KEY) || '[]').filter(x => x.url !== url);
+            list.unshift({ title, url });
+            localStorage.setItem(RECENT_QUIZ_KEY, JSON.stringify(list.slice(0, 5)));
+            renderRecentQuizzes();
+        }
+        function renderRecentQuizzes() {
+            const list = JSON.parse(localStorage.getItem(RECENT_QUIZ_KEY) || '[]');
+            const bar = document.getElementById('recentQuizBar');
+            if (!list.length) return bar.classList.add('hidden');
+            bar.classList.remove('hidden');
+            document.getElementById('recentQuizChips').innerHTML = list.map(q => `<a href="${escapeHtml(q.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-indigo-700">${escapeHtml(q.title)} &nearr;</a>`).join('');
+        }
+        function renderPublishedQuizzes(quizzes) {
+            document.querySelectorAll('.dynamic-quiz-slot').forEach(el => { el.innerHTML = ''; });
+            (quizzes || []).forEach(q => {
+                const slot = document.querySelector(`#gradeAccordion .grade-card[data-level="${q.gradeLevel}"] .dynamic-quiz-slot`);
+                if (!slot) return;
+                const label = `${q.subject || 'Quiz'}: ${q.topic || ''}`;
+                slot.insertAdjacentHTML('beforeend', `<a href="${escapeHtml(q.url)}" target="_blank" rel="noopener noreferrer" onclick="trackRecentQuiz('${escapeHtml(label)}', this.href)" class="quiz-link p-3 rounded-xl bg-white border-2 border-indigo-300 flex justify-between gap-2"><span><span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[9px] font-black mr-1.5">NEW</span>${escapeHtml(label)}</span><span class="text-indigo-700">&nearr;</span></a>`);
+            });
+        }
+        function renderAlerts(alerts) {
+            const readIds = JSON.parse(localStorage.getItem(READ_ALERTS_KEY) || '[]');
+            const list = alerts || [];
+            document.getElementById('unreadAlertCount').innerText = list.filter(a => !readIds.includes(String(a.id))).length;
+            if (!list.length) return;
+            const latest = list[list.length - 1];
+            document.getElementById('latestQuizAlertText').innerHTML = `New <strong>${escapeHtml(GRADE_LABELS[latest.gradeLevel] || latest.gradeLevel)}</strong> quiz posted: <strong>${escapeHtml(latest.subject)} — ${escapeHtml(latest.topic)}</strong>`;
+            document.getElementById('quizAlertsList').innerHTML = list.slice().reverse().map(a => `<div class="p-3 rounded-xl bg-indigo-900/70 border border-indigo-700 text-xs"><span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-300 text-slate-950 mr-2">${escapeHtml(GRADE_LABELS[a.gradeLevel] || a.gradeLevel)}</span>${escapeHtml(a.message || `${a.subject} — ${a.topic}`)}</div>`).join('');
+        }
+        function toggleAlertsList() {
+            const el = document.getElementById('quizAlertsList');
+            document.getElementById('toggleAlertsBtn').innerText = el.classList.toggle('hidden') ? 'Alerts Feed' : 'Hide Feed';
+        }
+        function markAllAlertsRead() {
+            const alerts = JSON.parse(localStorage.getItem(QUIZ_ALERTS_KEY) || '[]');
+            localStorage.setItem(READ_ALERTS_KEY, JSON.stringify(alerts.map(a => String(a.id))));
+            renderAlerts(alerts);
+        }
+        async function syncQuizPortalData() {
+            renderPublishedQuizzes(JSON.parse(localStorage.getItem(PUB_QUIZ_KEY) || '[]'));
+            renderAlerts(JSON.parse(localStorage.getItem(QUIZ_ALERTS_KEY) || '[]'));
+            try {
+                const resp = await fetch(`${SCRIPT_API_URL}?action=fetch_quiz_portal&_t=${Date.now()}`, { cache: 'no-store' });
+                const res = await resp.json();
+                if (res.status === 'success') {
+                    if (Array.isArray(res.quizzes)) { localStorage.setItem(PUB_QUIZ_KEY, JSON.stringify(res.quizzes)); renderPublishedQuizzes(res.quizzes); }
+                    if (Array.isArray(res.alerts)) { localStorage.setItem(QUIZ_ALERTS_KEY, JSON.stringify(res.alerts)); renderAlerts(res.alerts); }
+                    return true;
+                }
+            } catch (_) {}
+            return false;
+        }
+
+        document.getElementById('quizSuggestionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const payload = {
+                action: 'submit_quiz_request', id: 'qr_' + Date.now(), date: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                gradeLevel: document.getElementById('qGrade').value, subject: document.getElementById('qSubject').value.trim(),
+                topic: document.getElementById('qTopic').value.trim(), student: document.getElementById('qStudent').value.trim() || 'Student',
+                notes: document.getElementById('qNotes').value.trim()
+            };
+            const reqs = JSON.parse(localStorage.getItem(QUIZ_REQ_KEY) || '[]');
+            reqs.push(payload); localStorage.setItem(QUIZ_REQ_KEY, JSON.stringify(reqs));
+            try { await postToSheets(payload); } catch (_) {}
+            const st = document.getElementById('quizRequestStatus');
+            st.className = 'text-center text-xs font-bold text-emerald-700 mt-2';
+            st.innerText = `Quiz request for ${GRADE_LABELS[payload.gradeLevel]} sent to admin!`;
+            st.classList.remove('hidden'); this.reset();
+        });
+
+        // Shared helpers
+        function copyPageLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                const btn = document.getElementById('copyBtn'); const old = btn.innerText;
+                btn.innerText = 'Link Copied!'; setTimeout(() => { btn.innerText = old; }, 2000);
+            });
+        }
+        function toggleAllLevels(openState) { document.querySelectorAll('#gradeAccordion .grade-card').forEach(c => { if (c.style.display !== 'none') c.open = openState; }); }
+        function filterQuizzes() {
+            const q = document.getElementById('quizSearch').value.trim().toLowerCase();
+            const level = document.getElementById('levelFilter').value;
+            let shown = 0;
+            document.querySelectorAll('#gradeAccordion .grade-card').forEach(card => {
+                const levelOk = level === 'all' || card.dataset.level === level;
+                const items = card.querySelectorAll('.quiz-link');
+                let matches = 0;
+                items.forEach(item => { const ok = !q || item.textContent.toLowerCase().includes(q) || card.querySelector('summary').textContent.toLowerCase().includes(q); item.style.display = ok ? '' : 'none'; if (ok) matches++; });
+                const vis = levelOk && matches > 0;
+                card.style.display = vis ? '' : 'none';
+                if (vis) { shown++; if (q) card.open = true; }
+            });
+            document.getElementById('noQuizMatch').classList.toggle('hidden', shown > 0);
+        }
+        function copyWhatsAppHub() {
+            navigator.clipboard.writeText("Prepared by Mr. Katongo — Quiz & Services Hub:\n• SMART-KATZ: https://katongo-coder.github.io/Smart/\n• Hub: " + window.location.href).then(() => {
+                const btn = document.getElementById('waBtn'); const old = btn.innerText; btn.innerText = 'Copied!'; setTimeout(() => { btn.innerText = old; }, 2000);
+            });
+        }
+
+        function setPublicFilter(f) {
+            activePublicFilter = f;
+            document.querySelectorAll('.pub-filter').forEach(b => {
+                b.className = b.dataset.pfilter === f
+                    ? 'pub-filter px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white'
+                    : 'pub-filter px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700';
+            });
+            renderPublicAndPrivateBoards();
+        }
+
+        function togglePrivateCard() {
+            privateExpanded = !privateExpanded;
+            document.getElementById('privateBoardWrap').classList.toggle('hidden', !privateExpanded);
+            document.getElementById('togglePrivateBtn').innerText = privateExpanded ? 'Collapse' : 'Expand';
+        }
+
+        function renderPublicAndPrivateBoards() {
+            const myKey = getSenderKey();
+            const q = (document.getElementById('publicBoardSearch').value || '').trim().toLowerCase();
+            const pubItems = allMessagesCache.filter(m => {
+                if (String(m.visibility || '').toLowerCase() !== 'public') return false;
+                const typeOk = activePublicFilter === 'ALL' || String(m.entryType || '').toLowerCase() === activePublicFilter.toLowerCase();
+                const textOk = !q || `${m.name} ${m.entryType} ${m.service} ${m.message}`.toLowerCase().includes(q);
+                return typeOk && textOk;
+            });
+            document.getElementById('publicBoardList').innerHTML = pubItems.length
+                ? pubItems.slice().reverse().map((m, idx) => `<details ${idx === 0 ? 'open' : ''} class="group rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden"><summary class="p-4 cursor-pointer flex justify-between text-xs font-black text-slate-900"><span>[${escapeHtml(m.entryType || 'Message')}] ${escapeHtml(m.name || 'Member')}</span><span class="text-slate-400">${escapeHtml(String(m.date || '').slice(0, 16))}</span></summary><div class="px-4 pb-4 pt-2 text-sm text-slate-700 bg-white border-t border-slate-200/70">${escapeHtml(m.message || '')}</div></details>`).join('')
+                : '<div class="p-4 rounded-2xl bg-slate-50 text-xs font-bold text-slate-500 text-center">No matching public items.</div>';
+            const privItems = allMessagesCache.filter(m => String(m.visibility || '').toLowerCase() === 'private' && String(m.senderKey || '') === myKey);
+            document.getElementById('privateBoardWrap').innerHTML = privItems.length
+                ? privItems.slice().reverse().map(m => `<div class="p-3.5 rounded-2xl bg-white/10 text-xs"><div class="text-amber-300 font-bold mb-1">🔒 ${escapeHtml(m.entryType || 'Note')} &bull; ${escapeHtml(m.service || '')}</div><p>${escapeHtml(m.message || '')}</p></div>`).join('')
+                : '<div class="p-3 rounded-xl bg-white/5 text-xs text-slate-400">No private items yet.</div>';
+        }
+
+        async function loadServiceMessages() {
+            const statusEl = document.getElementById('publicBoardStatus');
+            const myKey = getSenderKey();
+            try {
+                const resp = await fetch(`${SCRIPT_API_URL}?action=fetch_service_messages&senderKey=${encodeURIComponent(myKey)}&_t=${Date.now()}`, { cache: 'no-store' });
+                const res = await resp.json();
+                if (res.status === 'success' && Array.isArray(res.data)) {
+                    allMessagesCache = res.data;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(allMessagesCache));
+                    statusEl.innerText = `Live Data synced • ${formatTime24h()}`;
+                    renderPublicAndPrivateBoards();
+                    return true;
+                }
+            } catch (_) {}
+            allMessagesCache = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            statusEl.innerText = `Offline / Cached view • ${formatTime24h()}`;
+            renderPublicAndPrivateBoards();
+            return false;
+        }
+
+        async function syncAllPortalData() {
+            setConnStatus('sync', 'Syncing with Database...');
+            const [vOk, qOk, mOk] = await Promise.all([
+                syncVideoPortalData(),
+                syncQuizPortalData(),
+                loadServiceMessages()
+            ]);
+            if (vOk || qOk || mOk) {
+                setConnStatus('ok', `Database connected • Last synced ${formatTime24h()}`);
+            } else {
+                setConnStatus('err', `Offline / No Network • ${formatTime24h()}`);
+            }
+        }
+
+        document.getElementById('inquiryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const entry = {
+                action: 'submit_service_message', date: new Date().toISOString().replace('T', ' ').slice(0, 19), senderKey: getSenderKey(),
+                name: document.getElementById('cName').value.trim(), contact: document.getElementById('cContact').value.trim(),
+                entryType: document.getElementById('cType').value, visibility: document.getElementById('cVisibility').value,
+                service: document.getElementById('cService').value, message: document.getElementById('cMsg').value.trim()
+            };
+            allMessagesCache.push(entry); localStorage.setItem(STORAGE_KEY, JSON.stringify(allMessagesCache)); renderPublicAndPrivateBoards();
+            try { await postToSheets(entry); } catch (_) {}
+            const st = document.getElementById('formStatus');
+            st.className = 'text-center text-xs font-bold text-emerald-700 mt-2';
+            st.innerText = `${entry.visibility} ${entry.entryType} submitted!`; st.classList.remove('hidden'); this.reset();
+        });
+
+        function downloadInquiries() {
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            if (!list.length) return alert('No saved inquiries to export yet.');
+            const rows = [['Date', 'Name', 'Contact', 'Type', 'Visibility', 'Service', 'Message']];
+            list.forEach(r => rows.push([r.date, r.name, r.contact, r.entryType, r.visibility, r.service, r.message]));
+            const csv = rows.map(row => row.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'katongo-service-messages.csv'; a.click(); URL.revokeObjectURL(url);
+        }
+
+        applyAuthUI();
+        renderWatchlist();
+        renderRecentQuizzes();
+        syncAllPortalData();
+    </script>
+</body>
+</html>

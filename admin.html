@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Supervision Portal — Mr.  Mumba and Mr. Katongo </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; overflow-x: hidden; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: #31105f; color: #f3e8ff; padding: 10px 0; position: fixed; top: 0; left: 0; z-index: 50; white-space: nowrap; border-bottom: 1px solid rgba(192,132,252,0.35); }
+        .scrolling-text { display: inline-block; animation: scrollText 22s linear infinite; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 0.09em; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="p-4 pt-20 pb-14 min-h-screen flex flex-col items-center">
+    <div class="scrolling-container">
+        <div class="scrolling-text">Admin Supervision Portal • Prepared By Mr. Katongo • SMART-KATZ &amp; Smart-Data &amp; Code Services • Designed by Mr.  Mumba</div>
+    </div>
+
+    <div id="adminPortalRoot" class="max-w-5xl w-full space-y-6">
+        <!-- Top Bar -->
+        <header class="bg-slate-900 border border-slate-800 rounded-[28px] p-6 shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-purple-400">Supervision &amp; Control Center • <span id="adminSessionName" class="text-emerald-300">Verified Admin</span></p>
+                <h1 class="text-2xl sm:text-3xl font-black text-white mt-1">Admin Portal</h1>
+                <p class="text-xs text-slate-400 mt-1">Monitor student quiz requests, publish grade-level quizzes, upload YouTube lessons and respond to messages.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="syncAllAdminData()" id="syncBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider transition">Sync Data</button>
+                <a href="index.html" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-black uppercase tracking-wider transition">Student Portal</a>
+                <a href="index_admin.html?target=admin&amp;mode=login" class="px-4 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-black uppercase tracking-wider transition">Auth Portal</a>
+                <button type="button" onclick="lockAndRedirectToPortal()" class="px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-black uppercase tracking-wider transition">Lock &amp; Exit</button>
+            </div>
+        </header>
+
+        <!-- KPI Summary Strip -->
+        <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4">
+                <p class="text-[10px] font-black uppercase text-amber-300">Pending Requests</p>
+                <p id="kpiPendingReq" class="text-2xl font-black text-white mt-1">0</p>
+            </div>
+            <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4">
+                <p class="text-[10px] font-black uppercase text-emerald-300">Published Quizzes</p>
+                <p id="kpiPubQuiz" class="text-2xl font-black text-white mt-1">0</p>
+            </div>
+            <div class="bg-slate-900 border border-sky-500/40 rounded-2xl p-4">
+                <p class="text-[10px] font-black uppercase text-sky-300">YouTube Videos</p>
+                <p id="kpiPubVideos" class="text-2xl font-black text-white mt-1">0</p>
+            </div>
+            <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-4">
+                <p class="text-[10px] font-black uppercase text-indigo-300">Messages &amp; Notes</p>
+                <p id="kpiMessages" class="text-2xl font-black text-white mt-1">0</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-slate-900 border border-rose-500/40 rounded-2xl p-4">
+                <p class="text-[10px] font-black uppercase text-rose-300">Video Alerts</p>
+                <p id="kpiVideoAlerts" class="text-2xl font-black text-white mt-1">0</p>
+            </div>
+        </section>
+
+        <!-- Expand / Collapse Global Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-3">
+            <span id="adminSyncStatus" class="text-xs font-semibold text-slate-400">Ready to sync with Google Sheets.</span>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="toggleAllSections(true)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Expand All Cards</button>
+                <button type="button" onclick="toggleAllSections(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Collapse All Cards</button>
+                <button type="button" onclick="exportAdminCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold">Export CSV</button>
+            </div>
+        </div>
+
+        <!-- 1. STUDENT QUIZ REQUEST ALERT CARD -->
+        <details id="card-quiz-alerts" open class="admin-card bg-slate-900 border-2 border-amber-400/60 rounded-[28px] shadow-xl overflow-hidden">
+            <summary class="p-6 cursor-pointer flex flex-wrap items-center justify-between gap-3 select-none hover:bg-slate-800/50 transition">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-400 text-slate-950">Alert Card</span>
+                    <h2 class="text-xl font-black text-white mt-2">Student Quiz Requests &amp; Arrival Queue</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="reqBadge" class="px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/40">0 Pending</span>
+                    <span class="text-slate-400 text-sm">&#9662;</span>
+                </div>
+            </summary>
+            <div class="px-6 pb-6 space-y-4 border-t border-slate-800 pt-4">
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <input type="search" id="reqSearch" oninput="renderQuizRequests()" placeholder="Search subject or topic..." class="sm:col-span-2 p-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+                    <select id="reqGradeFilter" onchange="renderQuizRequests()" class="p-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+                        <option value="all">All Grades</option>
+                        <option value="grade-7">Grade 7</option>
+                        <option value="form-1">Form 1</option>
+                        <option value="form-2">Form 2</option>
+                        <option value="form-3">Form 3</option>
+                        <option value="form-4">Form 4</option>
+                        <option value="grade-11">Grade 11</option>
+                        <option value="grade-12">Grade 12</option>
+                        <option value="gce">Grade 12 G.C.E</option>
+                    </select>
+                </div>
+                <div id="adminRequestsList" class="space-y-2.5"></div>
+            </div>
+        </details>
+
+        <!-- 2. QUIZ PUBLISHER (GRADE-STRUCTURED + ARRIVAL ALERT) -->
+        <details id="card-publish-quiz" open class="admin-card bg-slate-900 border border-emerald-500/50 rounded-[28px] shadow-xl overflow-hidden">
+            <summary class="p-6 cursor-pointer flex items-center justify-between gap-3 select-none hover:bg-slate-800/50 transition">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-400 text-slate-950">Quiz Studio</span>
+                    <h2 class="text-xl font-black text-white mt-2">Design &amp; Post New Quiz by Grade Level</h2>
+                </div>
+                <span class="text-slate-400 text-sm">&#9662;</span>
+            </summary>
+            <div class="px-6 pb-6 space-y-5 border-t border-slate-800 pt-4">
+                <form id="adminPublishForm" class="grid sm:grid-cols-2 gap-3">
+                    <select id="pubGrade" required class="p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <option value="grade-7">Grade 7</option>
+                        <option value="form-1">Form 1</option>
+                        <option value="form-2">Form 2</option>
+                        <option value="form-3">Form 3</option>
+                        <option value="form-4">Form 4</option>
+                        <option value="grade-11">Grade 11</option>
+                        <option value="grade-12">Grade 12</option>
+                        <option value="gce">Grade 12 G.C.E</option>
+                    </select>
+                    <input type="text" id="pubSubject" required placeholder="Subject (e.g., Form 2 ICT)" class="p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <input type="text" id="pubTopic" required placeholder="Topic / Quiz Title" class="p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <input type="url" id="pubUrl" required placeholder="https://katongo-coder.github.io/..." class="p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <div class="sm:col-span-2 flex flex-wrap gap-3">
+                        <button type="submit" id="pubSubmitBtn" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-3.5 px-6 rounded-xl font-black text-xs uppercase tracking-widest transition">
+                            Publish Quiz &amp; Dispatch Grade Alert
+                        </button>
+                        <button type="button" onclick="copyLastAlertWhatsApp()" class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-black text-xs uppercase tracking-wider transition">
+                            Copy Alert for WhatsApp
+                        </button>
+                    </div>
+                </form>
+                <p id="pubFeedback" class="hidden text-xs font-bold text-emerald-300"></p>
+
+                <details open class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                    <summary class="cursor-pointer text-xs font-black uppercase tracking-wider text-slate-300">Published Quizzes Log</summary>
+                    <div id="adminPublishedList" class="mt-3 space-y-2 text-xs"></div>
+                </details>
+            </div>
+        </details>
+
+        <!-- 3. MESSAGES, NOTES, REMINDERS & REQUESTS SUPERVISION CARD -->
+        <details id="card-messages" open class="admin-card bg-slate-900 border border-indigo-500/50 rounded-[28px] shadow-xl overflow-hidden">
+            <summary class="p-6 cursor-pointer flex items-center justify-between gap-3 select-none hover:bg-slate-800/50 transition">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-500 text-white">Inbox &amp; Replies</span>
+                    <h2 class="text-xl font-black text-white mt-2">User Messages, Notes, Reminders &amp; Requests</h2>
+                </div>
+                <span class="text-slate-400 text-sm">&#9662;</span>
+            </summary>
+            <div class="px-6 pb-6 space-y-4 border-t border-slate-800 pt-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-mfilter="ALL" onclick="setMsgFilter('ALL')" class="msg-filter px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white">All</button>
+                        <button type="button" data-mfilter="Request" onclick="setMsgFilter('Request')" class="msg-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">Requests</button>
+                        <button type="button" data-mfilter="Message" onclick="setMsgFilter('Message')" class="msg-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">Messages</button>
+                        <button type="button" data-mfilter="Note" onclick="setMsgFilter('Note')" class="msg-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">Notes</button>
+                        <button type="button" data-mfilter="Reminder" onclick="setMsgFilter('Reminder')" class="msg-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">Reminders</button>
+                    </div>
+                    <input type="search" id="msgSearch" oninput="renderMessages()" placeholder="Search sender, key, or text..." class="p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-indigo-400 sm:w-64">
+                </div>
+
+                <div id="adminMessagesList" class="space-y-2.5"></div>
+
+                <!-- Admin Response Composer -->
+                <form id="adminReplyForm" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <p class="text-xs font-black uppercase tracking-wider text-indigo-300">Send Admin Response / Reminder</p>
+                    <div class="grid sm:grid-cols-3 gap-3">
+                        <input type="text" id="replyTargetKey" placeholder="Target SenderKey (leave blank for broadcast)" class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                        <select id="replyType" class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                            <option value="Message">Response Message</option>
+                            <option value="Reminder">Reminder</option>
+                            <option value="Note">Admin Note</option>
+                        </select>
+                        <select id="replyVisibility" class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                            <option value="Private">Private (SenderKey Only)</option>
+                            <option value="Public">Public (Community Board)</option>
+                        </select>
+                    </div>
+                    <textarea id="replyText" rows="2" required placeholder="Write your response to the user..." class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition">Send Reply to Sheet</button>
+                    <p id="replyStatus" class="hidden text-xs font-bold text-emerald-300"></p>
+                </form>
+            </div>
+        </details>
+
+        <!-- 4. YOUTUBE VIDEO UPLOAD & STUDENT ARRIVAL ALERT STUDIO -->
+        <details id="card-youtube-upload" open class="admin-card bg-slate-900 border-2 border-sky-500/60 rounded-[28px] shadow-xl overflow-hidden">
+            <summary class="p-6 cursor-pointer flex flex-wrap items-center justify-between gap-3 select-none hover:bg-slate-800/50 transition">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-400 text-slate-950">YouTube Studio</span>
+                    <h2 class="text-xl font-black text-white mt-2">Upload YouTube Video Link &amp; Alert Students</h2>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-400/40">Auto-Syncs #videos</span>
+            </summary>
+            <div class="px-6 pb-6 space-y-5 border-t border-slate-800 pt-4 text-xs">
+                <form id="adminVideoForm" class="grid sm:grid-cols-2 gap-3">
+                    <select id="vidGrade" required class="p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <option value="grade-7">Grade 7</option>
+                        <option value="form-1">Form 1</option>
+                        <option value="form-2">Form 2</option>
+                        <option value="form-3">Form 3</option>
+                        <option value="form-4">Form 4</option>
+                        <option value="grade-11">Grade 11</option>
+                        <option value="grade-12">Grade 12</option>
+                        <option value="gce">Grade 12 G.C.E</option>
+                    </select>
+                    <input type="text" id="vidSubject" required placeholder="Subject (e.g., ICT, Biology, Maths)" class="p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <input type="text" id="vidTopic" required placeholder="Topic (e.g., Computer Networking)" class="p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <input type="text" id="vidSubtopic" placeholder="Subtopic (optional, e.g., Star vs Mesh Topology)" class="p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <input type="url" id="vidUrl" oninput="previewYouTubeInput()" required placeholder="YouTube Link (https://youtu.be/... or youtube.com/watch?v=...)" class="sm:col-span-2 p-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <label class="sm:col-span-2 flex items-center gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                        <input type="checkbox" id="vidDispatchAlert" checked class="w-4 h-4 accent-sky-400">
+                        <span class="font-bold text-slate-200">Populate Student New-Video Arrival Alert Banner immediately</span>
+                    </label>
+                    <div class="sm:col-span-2 flex flex-wrap gap-3">
+                        <button type="submit" id="vidSubmitBtn" class="flex-1 bg-sky-400 hover:bg-sky-300 text-slate-950 py-3.5 px-6 rounded-xl font-black text-xs uppercase tracking-widest transition">
+                            Upload YouTube Video &amp; Notify Students
+                        </button>
+                        <button type="button" onclick="copyLastVideoAlertWhatsApp()" class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-black text-xs uppercase tracking-wider transition">
+                            Copy Video Alert for WhatsApp
+                        </button>
+                    </div>
+                </form>
+
+                <p id="vidFeedback" class="hidden text-xs font-bold text-sky-300"></p>
+
+                <div id="vidPreviewWrap" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="vidPreviewLabel" class="font-black text-sky-300">YouTube Link Preview</span>
+                        <a id="vidPreviewExternal" href="#" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline font-bold">Watch on YouTube &nearr;</a>
+                    </div>
+                    <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-900">
+                        <iframe id="vidPreviewFrame" class="w-full h-full" src="" title="YouTube Upload Preview" allowfullscreen loading="lazy"></iframe>
+                    </div>
+                </div>
+
+                <details open class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                    <summary class="cursor-pointer text-xs font-black uppercase tracking-wider text-slate-300">Uploaded YouTube Videos Log</summary>
+                    <div id="adminVideosList" class="mt-3 space-y-2 text-xs"></div>
+                </details>
+            </div>
+        </details>
+    </div>
+
+    <script>
+        const SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbycXey6qAn7rXEFfPnlzxAsju4WjW-XbE8SojVXPQI8Li3F2oz0jnJwrmSqdxoCpcAl/exec";
+        const AUTH_PORTAL_URL = "index.html";
+        const STORAGE_KEY = 'katongo_service_inquiries_v2';
+        const QUIZ_REQ_KEY = 'katongo_quiz_requests_v1';
+        const PUB_QUIZ_KEY = 'katongo_published_quizzes_v1';
+        const QUIZ_ALERTS_KEY = 'katongo_quiz_alerts_v1';
+        const PUB_VIDEO_KEY = 'katongo_published_videos_v1';
+        const VIDEO_ALERTS_KEY = 'katongo_video_alerts_v1';
+
+        const GRADE_LABELS = {
+            'grade-7': 'Grade 7', 'form-1': 'Form 1', 'form-2': 'Form 2', 'form-3': 'Form 3',
+            'form-4': 'Form 4', 'grade-11': 'Grade 11', 'grade-12': 'Grade 12', 'gce': 'Grade 12 G.C.E'
+        };
+
+        let requestsCache = [];
+        let quizzesCache = [];
+        let alertsCache = [];
+        let videosCache = [];
+        let videoAlertsCache = [];
+        let messagesCache = [];
+        let activeMsgFilter = 'ALL';
+
+        function formatTime24h(date = new Date()) {
+            return date.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+        }
+
+        function buildPortalRedirectUrl(mode = 'login') {
+            const returnTo = encodeURIComponent(window.location.pathname.split('/').pop() || 'admin.html');
+            return `${AUTH_PORTAL_URL}?target=admin&mode=${encodeURIComponent(mode)}&returnTo=${returnTo}`;
+        }
+
+        function lockAndRedirectToPortal() {
+            sessionStorage.removeItem('sys_royal_violet_admin_authenticated');
+            sessionStorage.removeItem('sys_royal_violet_admin_name');
+            sessionStorage.removeItem('sys_royal_violet_authenticated');
+            sessionStorage.removeItem('current_user_role');
+            window.location.replace(buildPortalRedirectUrl('login'));
+        }
+
+        function enforceAdminAuthOrRedirect() {
+            const isAuthed = sessionStorage.getItem('sys_royal_violet_authenticated') === 'true';
+            const role = String(sessionStorage.getItem('current_user_role') || '').toLowerCase();
+            const adminFlag = sessionStorage.getItem('sys_royal_violet_admin_authenticated') === 'true';
+            const adminName = sessionStorage.getItem('sys_royal_violet_admin_name') || sessionStorage.getItem('current_worker_name') || 'Admin';
+
+            if (!isAuthed || role !== 'admin' || !adminFlag) {
+                window.location.replace(buildPortalRedirectUrl('login'));
+                return false;
+            }
+
+            document.getElementById('adminSessionName').textContent = adminName;
+            return true;
+        }
+
+        function esc(v) {
+            return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function extractYouTubeId(url) {
+            const raw = String(url || '').trim();
+            if (!raw) return '';
+            const m = raw.match(/(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+            return m && m[1] ? m[1] : '';
+        }
+
+        function toYouTubeWatchUrl(url) {
+            const id = extractYouTubeId(url);
+            return id ? `https://www.youtube.com/watch?v=${id}` : '';
+        }
+
+        function toYouTubeEmbedUrl(url) {
+            const id = extractYouTubeId(url);
+            return id ? `https://www.youtube.com/embed/${id}` : '';
+        }
+
+        function toggleAllSections(open) {
+            document.querySelectorAll('.admin-card').forEach(d => { d.open = open; });
+        }
+
+        function setMsgFilter(f) {
+            activeMsgFilter = f;
+            document.querySelectorAll('.msg-filter').forEach(b => {
+                b.className = b.dataset.mfilter === f
+                    ? 'msg-filter px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white'
+                    : 'msg-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300';
+            });
+            renderMessages();
+        }
+
+        function renderQuizRequests() {
+            const q = (document.getElementById('reqSearch').value || '').trim().toLowerCase();
+            const grade = document.getElementById('reqGradeFilter').value;
+            const pending = requestsCache.filter(r => String(r.status || 'Pending') !== 'Published').length;
+            document.getElementById('kpiPendingReq').innerText = pending;
+            document.getElementById('reqBadge').innerText = `${pending} Pending`;
+
+            const filtered = requestsCache.filter(r => {
+                const gOk = grade === 'all' || r.gradeLevel === grade;
+                const tOk = !q || `${r.subject} ${r.topic} ${r.student}`.toLowerCase().includes(q);
+                return gOk && tOk;
+            });
+
+            const el = document.getElementById('adminRequestsList');
+            if (!filtered.length) {
+                el.innerHTML = '<div class="p-4 rounded-xl bg-slate-950 text-slate-400 text-xs">No student quiz requests match this filter.</div>';
+                return;
+            }
+            el.innerHTML = filtered.slice().reverse().map(r => `
+                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="text-xs space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px]">${esc(GRADE_LABELS[r.gradeLevel] || r.gradeLevel)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px]">${esc(r.status || 'Pending')}</span>
+                            <strong class="text-white text-sm">${esc(r.subject)} — ${esc(r.topic)}</strong>
+                            <span class="text-slate-400">by ${esc(r.student || 'Student')}</span>
+                        </div>
+                        ${r.notes ? `<p class="text-slate-400">${esc(r.notes)}</p>` : ''}
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button type="button" onclick="useRequestInPublisher('${esc(r.gradeLevel)}','${esc(r.subject)}','${esc(r.topic)}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] uppercase">Design &amp; Post</button>
+                        <button type="button" onclick="markRequestPublished('${esc(r.id || '')}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] uppercase">Mark Done</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function markRequestPublished(id) {
+            if (!id) return;
+            requestsCache = requestsCache.map(r => String(r.id) === String(id) ? Object.assign({}, r, { status: 'Published' }) : r);
+            localStorage.setItem(QUIZ_REQ_KEY, JSON.stringify(requestsCache));
+            renderQuizRequests();
+        }
+
+        function useRequestInPublisher(gradeLevel, subject, topic) {
+            document.getElementById('pubGrade').value = gradeLevel;
+            document.getElementById('pubSubject').value = subject;
+            document.getElementById('pubTopic').value = topic;
+            document.getElementById('card-publish-quiz').open = true;
+            document.getElementById('pubUrl').focus();
+        }
+
+        function renderPublishedQuizzes() {
+            document.getElementById('kpiPubQuiz').innerText = quizzesCache.length;
+            const el = document.getElementById('adminPublishedList');
+            if (!quizzesCache.length) {
+                el.innerHTML = '<div class="text-slate-400">No quizzes published yet.</div>';
+                return;
+            }
+            el.innerHTML = quizzesCache.slice().reverse().map(q => `
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <span><strong class="text-emerald-300">[${esc(GRADE_LABELS[q.gradeLevel] || q.gradeLevel)}]</strong> ${esc(q.subject)} — ${esc(q.topic)}</span>
+                    <div class="flex items-center gap-3">
+                        <a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:underline">Open Quiz &nearr;</a>
+                        <button type="button" onclick="deleteQuiz('${esc(q.id || '')}')" class="text-rose-400 hover:underline font-bold">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteQuiz(id) {
+            quizzesCache = quizzesCache.filter(q => String(q.id) !== String(id));
+            localStorage.setItem(PUB_QUIZ_KEY, JSON.stringify(quizzesCache));
+            renderPublishedQuizzes();
+        }
+
+        function renderPublishedVideos() {
+            document.getElementById('kpiPubVideos').innerText = videosCache.length;
+            document.getElementById('kpiVideoAlerts').innerText = videoAlertsCache.length;
+            const el = document.getElementById('adminVideosList');
+            if (!videosCache.length) {
+                el.innerHTML = '<div class="text-slate-400">No YouTube videos uploaded yet.</div>';
+                return;
+            }
+            el.innerHTML = videosCache.slice().reverse().map(v => {
+                const sub = v.subtopic ? ` (${esc(v.subtopic)})` : '';
+                const watchUrl = toYouTubeWatchUrl(v.url) || v.url;
+                return `
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <strong class="text-sky-300">[${esc(GRADE_LABELS[v.gradeLevel] || v.gradeLevel)}]</strong>
+                            <span class="text-white font-bold">${esc(v.subject)} — ${esc(v.topic)}</span>
+                            <span class="text-slate-400">${sub}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="previewYouTubeUrl('${esc(watchUrl)}', '${esc(v.subject + ': ' + v.topic)}')" class="text-amber-300 hover:underline font-bold">Preview</button>
+                            <a href="${esc(watchUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:underline">YouTube &nearr;</a>
+                            <button type="button" onclick="deleteVideo('${esc(v.id || '')}')" class="text-rose-400 hover:underline font-bold">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteVideo(id) {
+            videosCache = videosCache.filter(v => String(v.id) !== String(id));
+            videoAlertsCache = videoAlertsCache.filter(a => String(a.id) !== String(id));
+            localStorage.setItem(PUB_VIDEO_KEY, JSON.stringify(videosCache));
+            localStorage.setItem(VIDEO_ALERTS_KEY, JSON.stringify(videoAlertsCache));
+            renderPublishedVideos();
+        }
+
+        function previewYouTubeUrl(url, label) {
+            const embed = toYouTubeEmbedUrl(url);
+            const watch = toYouTubeWatchUrl(url);
+            const wrap = document.getElementById('vidPreviewWrap');
+            if (!embed) {
+                wrap.classList.add('hidden');
+                document.getElementById('vidPreviewFrame').src = '';
+                return;
+            }
+            document.getElementById('vidPreviewLabel').innerText = label || 'YouTube Link Preview';
+            document.getElementById('vidPreviewExternal').href = watch;
+            document.getElementById('vidPreviewFrame').src = embed;
+            wrap.classList.remove('hidden');
+        }
+
+        function previewYouTubeInput() {
+            const raw = document.getElementById('vidUrl').value.trim();
+            const subject = document.getElementById('vidSubject').value.trim();
+            const topic = document.getElementById('vidTopic').value.trim();
+            previewYouTubeUrl(raw, [subject, topic].filter(Boolean).join(' — ') || 'YouTube Link Preview');
+        }
+
+        function renderMessages() {
+            document.getElementById('kpiMessages').innerText = messagesCache.length;
+            const search = (document.getElementById('msgSearch').value || '').trim().toLowerCase();
+            const list = messagesCache.filter(m => {
+                const typeOk = activeMsgFilter === 'ALL' || String(m.entryType || '').toLowerCase() === activeMsgFilter.toLowerCase();
+                const textOk = !search || `${m.name} ${m.senderKey} ${m.service} ${m.message}`.toLowerCase().includes(search);
+                return typeOk && textOk;
+            });
+            const el = document.getElementById('adminMessagesList');
+            if (!list.length) {
+                el.innerHTML = '<div class="p-4 rounded-xl bg-slate-950 text-slate-400 text-xs">No messages in this filter.</div>';
+                return;
+            }
+            el.innerHTML = list.slice().reverse().map(m => `
+                <details class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+                    <summary class="p-4 cursor-pointer flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-black text-[10px]">${esc(m.entryType || 'Message')}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px]">${esc(m.visibility || 'Private')}</span>
+                            <strong class="text-white">${esc(m.name || 'User')}</strong>
+                            <span class="text-slate-400">Key: ${esc(m.senderKey || '-')}</span>
+                        </div>
+                        <span class="text-slate-500">${esc(String(m.date || '').slice(0, 16))}</span>
+                    </summary>
+                    <div class="px-4 pb-4 pt-2 border-t border-slate-800 text-xs space-y-2">
+                        <p class="text-slate-200 leading-relaxed">${esc(m.message || '')}</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="prepareReply('${esc(m.senderKey || '')}','${esc(m.visibility || 'Private')}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px]">Reply to Sender</button>
+                            <button type="button" onclick="copySenderKey('${esc(m.senderKey || '')}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px]">Copy Key</button>
+                        </div>
+                    </div>
+                </details>
+            `).join('');
+        }
+
+        function copySenderKey(key) {
+            if (!key) return;
+            navigator.clipboard.writeText(key).then(() => {
+                document.getElementById('replyTargetKey').value = key;
+            });
+        }
+
+        function prepareReply(senderKey, visibility) {
+            document.getElementById('replyTargetKey').value = senderKey;
+            document.getElementById('replyVisibility').value = String(visibility).toLowerCase() === 'public' ? 'Public' : 'Private';
+            document.getElementById('replyText').focus();
+        }
+
+        async function syncAllAdminData() {
+            const status = document.getElementById('adminSyncStatus');
+            status.innerText = 'Syncing with Google Sheets...';
+            requestsCache = JSON.parse(localStorage.getItem(QUIZ_REQ_KEY) || '[]');
+            quizzesCache = JSON.parse(localStorage.getItem(PUB_QUIZ_KEY) || '[]');
+            alertsCache = JSON.parse(localStorage.getItem(QUIZ_ALERTS_KEY) || '[]');
+            videosCache = JSON.parse(localStorage.getItem(PUB_VIDEO_KEY) || '[]');
+            videoAlertsCache = JSON.parse(localStorage.getItem(VIDEO_ALERTS_KEY) || '[]');
+            messagesCache = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+            try {
+                const [qResp, mResp, vResp] = await Promise.all([
+                    fetch(`${SCRIPT_API_URL}?action=fetch_quiz_portal&_t=${Date.now()}`, { cache: 'no-store' }),
+                    fetch(`${SCRIPT_API_URL}?action=fetch_service_messages&senderKey=ADMIN&_t=${Date.now()}`, { cache: 'no-store' }),
+                    fetch(`${SCRIPT_API_URL}?action=fetch_video_portal&_t=${Date.now()}`, { cache: 'no-store' })
+                ]);
+                const [qRes, mRes, vRes] = await Promise.all([qResp.json(), mResp.json(), vResp.json()]);
+                if (qRes.status === 'success') {
+                    requestsCache = qRes.requests || requestsCache;
+                    quizzesCache = qRes.quizzes || quizzesCache;
+                    alertsCache = qRes.alerts || alertsCache;
+                    localStorage.setItem(QUIZ_REQ_KEY, JSON.stringify(requestsCache));
+                    localStorage.setItem(PUB_QUIZ_KEY, JSON.stringify(quizzesCache));
+                    localStorage.setItem(QUIZ_ALERTS_KEY, JSON.stringify(alertsCache));
+                }
+                if (mRes.status === 'success' && Array.isArray(mRes.data)) {
+                    messagesCache = mRes.data;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(messagesCache));
+                }
+                if (vRes.status === 'success') {
+                    if (Array.isArray(vRes.videos)) {
+                        videosCache = vRes.videos.filter(v => extractYouTubeId(v.url));
+                        localStorage.setItem(PUB_VIDEO_KEY, JSON.stringify(videosCache));
+                    }
+                    if (Array.isArray(vRes.alerts)) {
+                        videoAlertsCache = vRes.alerts;
+                        localStorage.setItem(VIDEO_ALERTS_KEY, JSON.stringify(videoAlertsCache));
+                    }
+                }
+                status.innerText = `Live Google Sheets synced • ${formatTime24h()}`;
+            } catch (_) {
+                status.innerText = `Offline / Cached view loaded • ${formatTime24h()}`;
+            }
+            renderQuizRequests();
+            renderPublishedQuizzes();
+            renderPublishedVideos();
+            renderMessages();
+        }
+
+        document.getElementById('adminPublishForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const quiz = {
+                action: 'publish_quiz',
+                id: 'qz_' + Date.now(),
+                date: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                gradeLevel: document.getElementById('pubGrade').value,
+                subject: document.getElementById('pubSubject').value.trim(),
+                topic: document.getElementById('pubTopic').value.trim(),
+                url: document.getElementById('pubUrl').value.trim()
+            };
+            const alertObj = {
+                id: 'al_' + Date.now(),
+                gradeLevel: quiz.gradeLevel,
+                subject: quiz.subject,
+                topic: quiz.topic,
+                message: `New ${GRADE_LABELS[quiz.gradeLevel]} quiz arrived: ${quiz.subject} — ${quiz.topic}`
+            };
+            quizzesCache.push(quiz);
+            alertsCache.push(alertObj);
+            localStorage.setItem(PUB_QUIZ_KEY, JSON.stringify(quizzesCache));
+            localStorage.setItem(QUIZ_ALERTS_KEY, JSON.stringify(alertsCache));
+            renderPublishedQuizzes();
+
+            try { await fetch(SCRIPT_API_URL, { method: 'POST', body: JSON.stringify(quiz) }); } catch (_) {}
+            const fb = document.getElementById('pubFeedback');
+            fb.innerText = `Published ${GRADE_LABELS[quiz.gradeLevel]} quiz and dispatched arrival alert!`;
+            fb.classList.remove('hidden');
+            this.reset();
+        });
+
+        document.getElementById('adminVideoForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const rawUrl = document.getElementById('vidUrl').value.trim();
+            const watchUrl = toYouTubeWatchUrl(rawUrl);
+            const fb = document.getElementById('vidFeedback');
+            if (!watchUrl) {
+                fb.className = 'text-xs font-bold text-rose-400';
+                fb.innerText = 'Please enter a valid YouTube video URL (youtube.com/watch?v=, youtu.be/, or shorts).';
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            const gradeLevel = document.getElementById('vidGrade').value;
+            const subject = document.getElementById('vidSubject').value.trim();
+            const topic = document.getElementById('vidTopic').value.trim();
+            const subtopic = document.getElementById('vidSubtopic').value.trim();
+            const dispatchAlert = document.getElementById('vidDispatchAlert').checked;
+            const id = 'vid_' + Date.now();
+            const date = new Date().toISOString().replace('T', ' ').slice(0, 19);
+
+            const video = {
+                action: 'publish_video',
+                id,
+                date,
+                gradeLevel,
+                subject,
+                topic,
+                subtopic,
+                url: watchUrl,
+                platform: 'youtube'
+            };
+
+            videosCache.push(video);
+            localStorage.setItem(PUB_VIDEO_KEY, JSON.stringify(videosCache));
+
+            let alertObj = null;
+            if (dispatchAlert) {
+                const subPart = subtopic ? ` (${subtopic})` : '';
+                alertObj = {
+                    id,
+                    gradeLevel,
+                    subject,
+                    topic,
+                    subtopic,
+                    url: watchUrl,
+                    message: `New ${GRADE_LABELS[gradeLevel]} YouTube video arrived: ${subject} — ${topic}${subPart}`
+                };
+                videoAlertsCache.push(alertObj);
+                localStorage.setItem(VIDEO_ALERTS_KEY, JSON.stringify(videoAlertsCache));
+            }
+
+            renderPublishedVideos();
+            previewYouTubeUrl(watchUrl, `${subject}: ${topic}`);
+
+            const msgPayload = { type: 'ADMIN_YOUTUBE_UPLOAD', action: 'publish_video', video, alert: alertObj };
+            try {
+                if (window.opener && !window.opener.closed) window.opener.postMessage(msgPayload, '*');
+                if (window.parent && window.parent !== window) window.parent.postMessage(msgPayload, '*');
+            } catch (_) {}
+
+            try {
+                await fetch(SCRIPT_API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(Object.assign({}, video, { dispatchAlert, alertMessage: alertObj ? alertObj.message : '' }))
+                });
+            } catch (_) {}
+
+            fb.className = 'text-xs font-bold text-sky-300';
+            fb.innerText = dispatchAlert
+                ? `Uploaded YouTube video for ${GRADE_LABELS[gradeLevel]} and populated student arrival alerts!`
+                : `Uploaded YouTube video for ${GRADE_LABELS[gradeLevel]} to the Videos Hub.`;
+            fb.classList.remove('hidden');
+            this.reset();
+            document.getElementById('vidDispatchAlert').checked = true;
+        });
+
+        document.getElementById('adminReplyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const entry = {
+                action: 'submit_service_message',
+                date: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                senderKey: document.getElementById('replyTargetKey').value.trim() || 'ADMIN_BROADCAST',
+                name: 'Admin (Mr. Katongo)',
+                contact: 'Admin Portal',
+                entryType: document.getElementById('replyType').value,
+                visibility: document.getElementById('replyVisibility').value,
+                service: 'Admin Response',
+                message: document.getElementById('replyText').value.trim()
+            };
+            messagesCache.push(entry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(messagesCache));
+            renderMessages();
+            try { await fetch(SCRIPT_API_URL, { method: 'POST', body: JSON.stringify(entry) }); } catch (_) {}
+            const st = document.getElementById('replyStatus');
+            st.innerText = 'Response sent to Database.';
+            st.classList.remove('hidden');
+            this.reset();
+        });
+
+        function copyLastAlertWhatsApp() {
+            const last = alertsCache[alertsCache.length - 1];
+            const quiz = quizzesCache[quizzesCache.length - 1];
+            const msg = last
+                ? `${last.message}${quiz && quiz.url ? `\nTake it here: ${quiz.url}` : ''}`
+                : 'New quizzes are live on the Services Hub.';
+            navigator.clipboard.writeText(msg).then(() => alert('Quiz alert copied for WhatsApp!'));
+        }
+
+        function copyLastVideoAlertWhatsApp() {
+            const last = videoAlertsCache[videoAlertsCache.length - 1];
+            const vid = videosCache[videosCache.length - 1];
+            const url = (last && last.url) || (vid && vid.url) || '';
+            const msg = last
+                ? `${last.message}${url ? `\nWatch: ${url}` : ''}`
+                : 'New YouTube lessons are live on the Videos Hub.';
+            navigator.clipboard.writeText(msg).then(() => alert('YouTube video alert copied for WhatsApp!'));
+        }
+
+        function exportAdminCsv() {
+            const rows = [['Type', 'Date', 'GradeOrVis', 'SubjectOrName', 'TopicOrMessage', 'Link']];
+            requestsCache.forEach(r => rows.push(['QuizRequest', r.date, r.gradeLevel, r.subject, r.topic, '']));
+            quizzesCache.forEach(q => rows.push(['PublishedQuiz', q.date, q.gradeLevel, q.subject, q.topic, q.url]));
+            videosCache.forEach(v => rows.push(['YouTubeVideo', v.date, v.gradeLevel, v.subject, `${v.topic}${v.subtopic ? ' - ' + v.subtopic : ''}`, v.url]));
+            messagesCache.forEach(m => rows.push(['Message', m.date, m.visibility, m.name, m.message, '']));
+            const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'katongo-admin-export.csv'; a.click(); URL.revokeObjectURL(url);
+        }
+
+        if (enforceAdminAuthOrRedirect()) {
+            syncAllAdminData();
+        }
+    </script>
+</body>
+</html>
